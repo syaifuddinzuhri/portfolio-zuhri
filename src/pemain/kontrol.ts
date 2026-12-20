@@ -1,3 +1,6 @@
+import { telemetri } from '../state'
+import { bunyiSenter } from '../suara/sfx'
+
 /** Status input gabungan keyboard + layar sentuh, dibaca tiap frame oleh Pemain. */
 export const input = {
   maju: 0, // -1..1
@@ -9,6 +12,7 @@ export const input = {
   joyAktif: false,
   aksi: false, // F/E: naik/turun motor (dipicu sekali)
   lompat: false, // Spasi saat jalan kaki (dipicu sekali)
+  senter: false, // senter menyala (hanya berlaku saat jalan kaki)
 }
 
 const tombol = new Set<string>()
@@ -18,8 +22,20 @@ let onKlakson: (() => void) | null = null
 export function setKlakson(fn: () => void) {
   onKlakson = fn
 }
+/** Klakson hanya bisa dibunyikan saat naik motor. */
 export function klakson() {
-  onKlakson?.()
+  if (telemetri.naik) onKlakson?.()
+}
+/** Senter hanya bisa dipakai saat jalan kaki. */
+export function toggleSenter() {
+  if (telemetri.naik) return
+  input.senter = !input.senter
+  bunyiSenter(input.senter)
+}
+/** Tombol alat di HP: klakson saat naik motor, senter saat jalan kaki. */
+export function pakaiAlat() {
+  if (telemetri.naik) klakson()
+  else toggleSenter()
 }
 export function pemicuAksi() {
   input.aksi = true
@@ -45,6 +61,7 @@ export function pasangKeyboard() {
   window.addEventListener('keydown', (e) => {
     if (!e.repeat) {
       if (e.code === 'KeyH') klakson()
+      if (e.code === 'KeyL') toggleSenter()
       if (e.code === 'KeyF' || e.code === 'KeyE') pemicuAksi()
       if (e.code === 'Space') pemicuLompat()
     }

@@ -17,7 +17,7 @@ interface StatusGame {
   dikunjungi: string[]
   /** Lencana "Satu Sumber Data": null = belum, 'baru' = perlu ditampilkan, 'sudah' = sudah dilihat. */
   lencana: null | 'baru' | 'sudah'
-  /** Suasana waktu: otomatis ikut jam pengunjung, atau dipilih manual. */
+  /** Suasana waktu: default ikut jam perangkat; pilihan manual hanya berlaku selama halaman terbuka. */
   waktu: Waktu
   gantiWaktu: () => void
   setMode: (m: Mode) => void
@@ -45,7 +45,13 @@ export const useGame = create<StatusGame>()(
         set((s) => ({ panel: null, lencana: s.lencana === null && jumlahRuangMS(s.dikunjungi) >= 4 ? 'baru' : s.lencana })),
       tutupLencana: () => set({ lencana: 'sudah' }),
     }),
-    { name: 'kampung-zuhri', partialize: (s) => ({ suara: s.suara, waktu: s.waktu, dikunjungi: s.dikunjungi, lencana: s.lencana === 'baru' ? null : s.lencana }) },
+    {
+      name: 'kampung-zuhri',
+      // waktu sengaja tidak disimpan: tiap kunjungan mulai lagi mengikuti jam perangkat
+      partialize: (s) => ({ suara: s.suara, dikunjungi: s.dikunjungi, lencana: s.lencana === 'baru' ? null : s.lencana }),
+      // abaikan pilihan waktu manual yang mungkin tersimpan dari versi lama
+      merge: (simpan, kini) => ({ ...kini, ...(simpan as Partial<StatusGame>), waktu: kini.waktu }),
+    },
   ),
 )
 

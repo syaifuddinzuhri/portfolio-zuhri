@@ -91,6 +91,24 @@ export function bunyiKlakson() {
   }
 }
 
+/** Bunyi "klik" sakelar senter. */
+export function bunyiSenter(nyala: boolean) {
+  if (!useGame.getState().suara) return
+  const a = audio()
+  const t = a.currentTime
+  const g = a.createGain()
+  g.gain.setValueAtTime(0.09, t)
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.05)
+  g.connect(a.destination)
+  const o = a.createOscillator()
+  o.type = 'square'
+  o.frequency.setValueAtTime(nyala ? 1900 : 1300, t)
+  o.frequency.exponentialRampToValueAtTime(nyala ? 900 : 600, t + 0.04)
+  o.connect(g)
+  o.start(t)
+  o.stop(t + 0.06)
+}
+
 let mesin: { o1: OscillatorNode; o2: OscillatorNode; lfo: OscillatorNode; filter: BiquadFilterNode; gain: GainNode } | null = null
 
 function buatMesin(a: AudioContext) {

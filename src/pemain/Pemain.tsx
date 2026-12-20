@@ -55,6 +55,25 @@ function LampuMotor() {
   )
 }
 
+/** Senter genggam di tangan kanan; arah sorotnya mengikuti lengan bawah (sumbu -Y). */
+function buatSenter() {
+  const grup = new THREE.Group()
+  grup.position.y = -0.3
+  grup.visible = false
+  const badan = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.026, 0.2, 12), new THREE.MeshStandardMaterial({ color: '#1f2937', roughness: 0.4, metalness: 0.6 }))
+  badan.position.y = -0.04
+  const kepalaBahan = new THREE.MeshStandardMaterial({ color: '#fef3c7', emissive: '#fff1c2', emissiveIntensity: 0, roughness: 0.2 })
+  const kepala = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.032, 0.05, 14), kepalaBahan)
+  kepala.position.y = -0.16
+  const sorot = new THREE.SpotLight('#fff4dc', 0, 32, 0.5, 0.5, 1.3)
+  sorot.position.y = -0.18
+  const sasaran = new THREE.Object3D()
+  sasaran.position.y = -10
+  sorot.target = sasaran
+  grup.add(badan, kepala, sorot, sasaran)
+  return { grup, sorot, kepalaBahan }
+}
+
 export function Pemain() {
   const { camera, gl } = useThree()
   const modeGame = useGame((s) => s.mode)
@@ -65,12 +84,20 @@ export function Pemain() {
   const orangG = useRef<THREE.Group>(null)
   const bagian = useMemo(buatRefMotor, [])
   const sendi = useMemo(buatSendi, [])
+  const senter = useMemo(buatSenter, [])
+  // pasang senter ke lengan bawah kanan sejak awal (lampu sudah ada di adegan, jadi tidak ada kompilasi ulang shader saat dinyalakan)
+  useEffect(() => {
+    const siku = sendi.sikuR
+    siku?.add(senter.grup)
+    return () => void siku?.remove(senter.grup)
+  }, [sendi, senter])
 
   const st = useRef({
     mode: 'motor' as Mode,
     m: { x: 20, z: -1.8, arah: Math.PI / 2, v: 0, setir: 0, condong: -0.12, ingintTurun: false, putarRoda: 0 },
     o: { x: 0, y: 0, z: 0, arah: 0, v: 0, vy: 0, fase: 0, napas: 0 },
     t: 0,
+    pernahSenter: false,
     dari: { pos: v3(), q: new THREE.Quaternion() },
     kam: { yaw: Math.PI / 2, offYaw: 0, offPitch: 0, intro: -1, dariPos: v3(), dariLihat: v3(), lihat: v3(), siap: false, fov: 55 },
   })
@@ -262,6 +289,7 @@ export function Pemain() {
         if (input.aksi) {
           const d = Math.hypot(o.x - m.x, o.z - m.z)
           if (d < 2.6) {
+            input.senter = false
             s.mode = 'naik'
             s.t = 0
             s.dari.pos.copy(og.position)
@@ -298,11 +326,22 @@ export function Pemain() {
         pose.lututR = 0.5
         pose.bahuL = pose.bahuR = -0.6
       }
+      if (input.senter) {
+        // angkat lengan kanan ke depan untuk menyorot jalan
+        pose.bahuR = -1.42 + Math.sin(o.fase) * 0.04 * Math.min(1, cepat / 2)
+        pose.bahuRz = -0.12
+        pose.sikuR = -0.08
+      }
       terapkanPose(sendi, pose, Math.min(1, dt * 12))
       og.position.set(o.x, o.y + pose.tinggi, o.z)
       og.quaternion.setFromEuler(tmp.e.set(0, o.arah, 0))
     }
     if (sendi.helm) sendi.helm.visible = s.mode !== 'kaki'
+    if (s.mode !== 'kaki') input.senter = false
+    const senterNyala = input.senter && s.mode === 'kaki'
+    senter.grup.visible = senterNyala
+    senter.sorot.intensity = senterNyala ? 40 + suasana.malam * 90 : 0
+    senter.kepalaBahan.emissiveIntensity = senterNyala ? 2.5 : 0
 
     // ---------------- kamera ----------------
     const kaki = s.mode === 'kaki'
@@ -379,6 +418,8 @@ export function Pemain() {
     telemetri.motorX = m.x
     telemetri.motorZ = m.z
     telemetri.siap = kam.siap
+    if (senterNyala) s.pernahSenter = true
+    const petunjukSenter = kaki && !senterNyala && !s.pernahSenter && suasana.malam > 0.6 ? 'senter' : ''
     telemetri.petunjuk = !kam.siap || panelTerbuka
       ? ''
       : titikDekat && (s.mode === 'kaki' || Math.abs(m.v) < 3)
@@ -391,7 +432,7 @@ export function Pemain() {
             : ''
         : kaki && Math.hypot(o.x - m.x, o.z - m.z) < 2.6
           ? 'naik'
-          : ''
+          : petunjukSenter
     suaraMesin(main ? (s.mode === 'motor' ? Math.abs(m.v) : s.mode === 'kaki' ? -1 : 0) : -1, gas)
 
     input.aksi = false

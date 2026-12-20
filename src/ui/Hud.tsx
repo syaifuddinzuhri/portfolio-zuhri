@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { jumlahRuangMS, telemetri, useGame } from '../state'
 import { SITUS } from '../konten/situs'
-import { input, klakson, pemicuAksi, pemicuLompat } from '../pemain/kontrol'
+import { input, pakaiAlat, pemicuAksi, pemicuLompat } from '../pemain/kontrol'
 import { PetaMini } from './PetaMini'
 import { bukaAudio } from '../suara/sfx'
 import { INFO_WAKTU } from '../dunia/suasana'
@@ -17,6 +17,7 @@ export function Hud() {
   const mode = useRef<HTMLSpanElement>(null)
   const petunjuk = useRef<HTMLDivElement>(null)
   const tombolAksi = useRef<HTMLButtonElement>(null)
+  const tombolAlat = useRef<HTMLButtonElement>(null)
   const peta = useRef<HTMLDivElement>(null)
   const progres = useRef<HTMLSpanElement>(null)
   const { suara, toggleSuara, waktu, gantiWaktu } = useGame()
@@ -39,6 +40,12 @@ export function Hud() {
       if (busur.current) busur.current.style.strokeDashoffset = String(BUSUR * (1 - Math.min(kmj / 90, 1)))
       if (mode.current) mode.current.textContent = telemetri.naik ? '🏍️ Naik motor' : '🚶 Jalan kaki'
       if (tombolAksi.current) tombolAksi.current.textContent = telemetri.petunjuk.startsWith('buka:') ? '✋' : telemetri.naik ? '🚶' : '🏍️'
+      if (tombolAlat.current) {
+        const ikon = telemetri.naik ? '📯' : '🔦'
+        if (tombolAlat.current.textContent !== ikon) tombolAlat.current.textContent = ikon
+        tombolAlat.current.setAttribute('aria-label', telemetri.naik ? 'Klakson' : 'Senter')
+        tombolAlat.current.classList.toggle('nyala', !telemetri.naik && input.senter)
+      }
       if (progres.current) {
         const n = jumlahRuangMS(useGame.getState().dikunjungi)
         progres.current.textContent = `RuangMS ${Math.min(n, 4)}/4`
@@ -58,6 +65,7 @@ export function Hud() {
         else if (app) petunjuk.current.innerHTML = hp ? `Tekan ✋ untuk melihat <b>${app.nama}</b>` : `${k}Lihat <b>${app.nama}</b> · ${app.tempat}`
         else if (p === 'turun') petunjuk.current.innerHTML = hp ? 'Tekan 🚶 untuk turun & jalan kaki' : `${k}Turun & jalan kaki`
         else if (p === 'naik') petunjuk.current.innerHTML = hp ? 'Tekan 🏍️ untuk naik motor' : `${k}Naik motor`
+        else if (p === 'senter') petunjuk.current.innerHTML = hp ? 'Gelap? Tekan 🔦 untuk menyalakan senter' : '<kbd>L</kbd> Nyalakan senter'
         else if (p) petunjuk.current.textContent = p
       }
       peta.current?.classList.toggle('tampil', telemetri.siap)
@@ -108,7 +116,7 @@ export function Hud() {
         </div>
       </div>
       <div className="hud-kiri-bawah hanya-laptop">
-        <kbd>WASD</kbd> jalan <kbd>Shift</kbd> ngebut <kbd>F</kbd> turun/naik <kbd>Spasi</kbd> rem/lompat <kbd>H</kbd> klakson
+        <kbd>WASD</kbd> jalan <kbd>Shift</kbd> ngebut <kbd>F</kbd> turun/naik <kbd>Spasi</kbd> rem/lompat <kbd>H</kbd> klakson <kbd>L</kbd> senter
       </div>
       <div className="tombol-hp-grup hanya-hp">
         <button ref={tombolAksi} className="tombol-hp besar" onPointerDown={pemicuAksi} aria-label="Turun atau naik motor">
@@ -126,7 +134,7 @@ export function Hud() {
         >
           ⤒
         </button>
-        <button className="tombol-hp" onPointerDown={klakson} aria-label="Klakson">
+        <button ref={tombolAlat} className="tombol-hp" onPointerDown={pakaiAlat} aria-label="Klakson">
           📯
         </button>
       </div>
