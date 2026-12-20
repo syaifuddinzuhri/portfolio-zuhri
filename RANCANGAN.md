@@ -173,7 +173,12 @@ portfolio-zuhri/
   - 3 titik cahaya membuka panel profil dengan 3 tab: **Tentang Zuhri**, **Keahlian** (6 kelompok: bahasa, frontend, backend, mobile, AI, database & server), dan **Perjalanan** (7 tempat kerja dari LinkedIn dan 2 pendidikan).
   - Isi panel ada di `src/konten/profil.json`, jadi bisa diubah tanpa menyentuh kode 3D. Data sensitif (alamat, tanggal lahir, email pribadi) tidak disimpan.
   - Saat pengunjung mendekati rumah, muncul kartu sambutan.
-- **Sisa:** mini-game RuangMS (fase 3), siang–malam, uji di HP sungguhan, gambar pratinjau OG.
+- **20 Des 2026 · Menara Skill:**
+  - Menara kaca segi delapan, 6 lantai yang sedikit memuntir. Urutan dari bawah: Database & server, Bahasa, Backend & API, Frontend, Mobile, AI. Tiap lantai berwarna sesuai kelompoknya, dan nama-nama skill melayang mengitarinya.
+  - 6 titik cahaya melengkung di depan menara. Tiap titik membuka panel lantainya: ringkasan, daftar skill, "yang bisa saya buat", "pernah dipakai di", dan tombol WhatsApp. Di sisi panel ada diagram menara untuk pindah lantai (tombol ↑/↓).
+  - Lantai yang sudah dikunjungi menyala terang dan tersambung garis cahaya ke titiknya. Kalau keenam lantai sudah dikunjungi, puncak menara memancarkan sinar ke langit.
+- **20 Des 2026 · Perbaikan tampilan:** semua tulisan 3D memakai Plus Jakarta Sans (`public/fonts`, lisensi OFL). Papan kontak warung didesain ulang jadi kartu dengan ikon WA, LinkedIn, dan IG, dan papan "Warung Kopi" tidak lagi terpotong atap.
+- **Sisa:** mini-game RuangMS (fase 3, dikerjakan paling akhir), Kantor Karier dan Taman Proyek, siang–malam, uji di HP sungguhan, gambar pratinjau OG.
 
 ## 10. Yang masih ditunggu dari pemilik
 

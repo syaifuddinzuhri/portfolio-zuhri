@@ -2,6 +2,10 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App'
+import { configureTextBuilder } from 'troika-three-text'
+
+// Semua tulisan 3D memakai Plus Jakarta Sans (sama dengan UI), bukan font bawaan.
+configureTextBuilder({ defaultFontURL: '/fonts/plus-jakarta-sans-latin-700-normal.woff' })
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

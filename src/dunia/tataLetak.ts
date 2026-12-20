@@ -9,7 +9,7 @@ export const JARI_DARAT = 108 // tepi tanggul laut
 export const BATAS_DUNIA = 105
 export const MUKA_AIR = -1.4
 
-export type JenisZona = 'sekolah' | 'warung' | 'proyek' | 'rumah'
+export type JenisZona = 'sekolah' | 'warung' | 'proyek' | 'rumah' | 'menara'
 
 export interface Zona {
   id: string
@@ -28,7 +28,7 @@ export interface Zona {
 export const ZONA: Zona[] = [
   { id: 'ruangms', nama: 'Gedung Sekolah RuangMS', x: 58, z: 0, lebar: 28, dalam: 24, warna: '#2563EB', aktif: true, jenis: 'sekolah', kotak: [[0, -7.5, 11.2, 3.6]] },
   { id: 'rumah', nama: 'Rumah Zuhri', x: -56, z: 0, lebar: 18, dalam: 16, warna: '#E07A4F', aktif: true, jenis: 'rumah', kotak: [[0, -4.7, 6.4, 3.1], [-5.35, 7.6, 3.65, 0.2], [5.35, 7.6, 3.65, 0.2], [-6.2, 5.8, 0.85, 0.45]] },
-  { id: 'skill', nama: 'Menara Skill', x: 0, z: -56, lebar: 18, dalam: 16, warna: '#8B5CF6', aktif: false, jenis: 'proyek', kotak: [[0, 0, 9, 8]] },
+  { id: 'skill', nama: 'Menara Skill', x: 0, z: -56, lebar: 22, dalam: 20, warna: '#8B5CF6', aktif: true, jenis: 'menara', kotak: [[0, -4, 3.3, 3.3]] },
   { id: 'karier', nama: 'Kantor Karier', x: -40, z: 40, lebar: 18, dalam: 16, warna: '#0EA5E9', aktif: false, jenis: 'proyek', kotak: [[0, 0, 9, 8]] },
   { id: 'proyek', nama: 'Taman Proyek', x: 40, z: 40, lebar: 18, dalam: 16, warna: '#22C55E', aktif: false, jenis: 'proyek', kotak: [[0, 0, 9, 8]] },
   { id: 'dermaga', nama: 'Dermaga & Warung Kopi', x: 0, z: 96, lebar: 20, dalam: 12, warna: '#F59E0B', aktif: true, jenis: 'warung', kotak: [[0, -2.3, 3.9, 2.8]] },
@@ -268,8 +268,17 @@ export const TITIK_RUMAH = [
 export const NPC_ZUHRI = { x: -1.6, z: -0.7, dunia: keDunia('rumah', -1.6, -0.7) }
 RINTANGAN.push({ x: NPC_ZUHRI.dunia.x, z: NPC_ZUHRI.dunia.z, r: 0.3 })
 
+/** Pusat menara (lokal zona skill) dan 6 titik lantai yang melengkung di depannya. */
+export const PUSAT_MENARA = { x: 0, z: -4 }
+export const TITIK_MENARA = Array.from({ length: 6 }, (_, i) => {
+  const t = ((i - 2.5) / 2.5) * 1.25 // sudut dari depan menara
+  const x = PUSAT_MENARA.x + Math.sin(t) * 7.4
+  const z = PUSAT_MENARA.z + Math.cos(t) * 7.4
+  return { id: `skill:${i + 1}`, lantai: i + 1, x, z, dunia: keDunia('skill', x, z) }
+})
+
 /** Semua titik interaksi yang membuka panel. */
-export const TITIK_INTERAKSI: { id: string; dunia: { x: number; z: number } }[] = [...TITIK_RUANGMS, ...TITIK_RUMAH]
+export const TITIK_INTERAKSI: { id: string; dunia: { x: number; z: number } }[] = [...TITIK_RUANGMS, ...TITIK_RUMAH, ...TITIK_MENARA]
 
 /** Rintangan bergerak (mobil), diperbarui tiap frame. */
 export const RINTANGAN_GERAK: Rintangan[] = []

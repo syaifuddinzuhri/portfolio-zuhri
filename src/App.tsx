@@ -13,6 +13,7 @@ import { LayarMuka } from './ui/LayarMuka'
 import { Lencana, PanelAplikasi } from './ui/PanelAplikasi'
 import { Sambutan } from './ui/Sambutan'
 import { PanelProfil } from './ui/PanelProfil'
+import { PanelSkill } from './ui/PanelSkill'
 
 function cekWebGL() {
   try {
@@ -61,6 +62,7 @@ export default function App() {
           <Sambutan />
           <PanelAplikasi />
           <PanelProfil />
+          <PanelSkill />
           <Lencana />
         </>
       )}

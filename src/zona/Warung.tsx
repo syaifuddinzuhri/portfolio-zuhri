@@ -1,6 +1,6 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Text } from '@react-three/drei'
+import { RoundedBox, Text } from '@react-three/drei'
 import * as THREE from 'three'
 import { PapanNama } from './Papan'
 import { kontak, nomorLokal } from '../konten/kontak'
@@ -166,12 +166,15 @@ export function Warung({ lebar, dalam }: { lebar: number; dalam: number }) {
           )),
         )}
         {/* papan warung */}
-        <group position={[0, 3.6, 2.05]}>
-          <mesh castShadow>
-            <boxGeometry args={[4.2, 0.9, 0.12]} />
-            <meshStandardMaterial color="#1f2937" />
+        <group position={[0, 2.7, 3.12]}>
+          <RoundedBox args={[3.6, 0.78, 0.14]} radius={0.08} smoothness={3} castShadow>
+            <meshStandardMaterial color="#1f2937" roughness={0.6} />
+          </RoundedBox>
+          <mesh position={[0, -0.33, 0.075]}>
+            <boxGeometry args={[3.3, 0.04, 0.01]} />
+            <meshStandardMaterial color="#fbbf24" emissive="#fbbf24" emissiveIntensity={1.5} toneMapped={false} />
           </mesh>
-          <Text position={[0, 0, 0.07]} fontSize={0.5} color="#fbbf24" anchorX="center" anchorY="middle">
+          <Text position={[0, 0.02, 0.08]} fontSize={0.4} color="#fbbf24" anchorX="center" anchorY="middle" letterSpacing={0.02}>
             Warung Kopi
           </Text>
         </group>
@@ -239,34 +242,71 @@ export function Warung({ lebar, dalam }: { lebar: number; dalam: number }) {
         <Perahu x={4.4} z={-14} rot={-0.12} warna="#0ea5e9" />
       </group>
       {/* papan kontak */}
-      <group position={[lebar / 2 - 3, 0, dalam / 2 - 1]} rotation-y={-0.35}>
-        {[-1.3, 1.3].map((x) => (
-          <mesh key={x} position={[x, 1.1, -0.05]} castShadow>
-            <boxGeometry args={[0.12, 2.2, 0.12]} />
-            <meshStandardMaterial color={KAYU_TUA} />
-          </mesh>
-        ))}
-        <mesh position-y={2.1} castShadow>
-          <boxGeometry args={[3, 1.9, 0.1]} />
-          <meshStandardMaterial color="#1f2937" roughness={0.8} />
+      <PapanKontak x={lebar / 2 - 1.8} z={dalam / 2 - 0.4} />
+      <PapanNama nama="Dermaga & Warung Kopi" status="Buka · ngopi & kontak" warna="#F59E0B" aktif z={dalam / 2 + 1.2} x={-lebar / 2 + 3} />
+    </group>
+  )
+}
+
+const BARIS_KONTAK = () => [
+  { ikon: 'WA', warna: '#22c55e', label: 'WhatsApp', isi: nomorLokal() },
+  { ikon: 'in', warna: '#0a66c2', label: 'LinkedIn', isi: 'Mochammad Syaifuddin Zuhri' },
+  { ikon: 'IG', warna: '#e1306c', label: 'Instagram', isi: `@${kontak.instagram.replace(/\/$/, '').split('/').pop()}` },
+]
+
+/** Papan kontak bergaya kartu: pita judul, ikon bulat, dan teks rata kiri. */
+function PapanKontak({ x, z }: { x: number; z: number }) {
+  const baris = BARIS_KONTAK()
+  const L = 3.8
+  const T = 2.3
+  const kiri = -L / 2 + 0.3
+  return (
+    <group position={[x, 0, z]} rotation-y={-0.35}>
+      {[-1.6, 1.6].map((px) => (
+        <mesh key={px} position={[px, 0.9, -0.08]} castShadow>
+          <boxGeometry args={[0.12, 1.8, 0.12]} />
+          <meshStandardMaterial color="#334155" metalness={0.6} roughness={0.35} />
         </mesh>
-        <Text position={[0, 2.78, 0.06]} fontSize={0.24} color="#fbbf24" anchorX="center">
+      ))}
+      <group position-y={2.05}>
+        <RoundedBox args={[L, T, 0.12]} radius={0.12} smoothness={4} castShadow>
+          <meshStandardMaterial color="#fffaf0" roughness={0.5} />
+        </RoundedBox>
+        {/* pita judul */}
+        <RoundedBox args={[L, 0.56, 0.13]} radius={0.12} smoothness={4} position={[0, T / 2 - 0.28, 0.01]}>
+          <meshStandardMaterial color="#f59e0b" roughness={0.45} />
+        </RoundedBox>
+        <Text position={[kiri, T / 2 - 0.28, 0.08]} fontSize={0.27} color="#1f2937" anchorX="left" anchorY="middle">
           Ngobrol yuk!
         </Text>
-        <Text position={[0, 2.38, 0.06]} fontSize={0.2} color="#4ade80" anchorX="center">
-          {`WhatsApp ${nomorLokal()}`}
-        </Text>
-        <Text position={[0, 2.04, 0.06]} fontSize={0.15} color="#e2e8f0" anchorX="center" maxWidth={2.8}>
-          {`LinkedIn: ${kontak.linkedin.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}`}
-        </Text>
-        <Text position={[0, 1.74, 0.06]} fontSize={0.15} color="#e2e8f0" anchorX="center">
-          {`Instagram: @${kontak.instagram.replace(/\/$/, '').split('/').pop()}`}
-        </Text>
-        <Text position={[0, 1.38, 0.06]} fontSize={0.13} color="#94a3b8" anchorX="center">
+        {baris.map((b, i) => {
+          const y = T / 2 - 0.85 - i * 0.44
+          return (
+            <group key={b.label} position={[0, y, 0.07]}>
+              <mesh position={[kiri + 0.16, 0, 0]} rotation-x={Math.PI / 2}>
+                <cylinderGeometry args={[0.17, 0.17, 0.03, 32]} />
+                <meshStandardMaterial color={b.warna} roughness={0.4} />
+              </mesh>
+              <Text position={[kiri + 0.16, 0, 0.02]} fontSize={0.13} color="#ffffff" anchorX="center" anchorY="middle">
+                {b.ikon}
+              </Text>
+              <Text position={[kiri + 0.45, 0.09, 0.005]} fontSize={0.1} color="#64748b" anchorX="left" anchorY="middle">
+                {b.label}
+              </Text>
+              <Text position={[kiri + 0.45, -0.07, 0.005]} fontSize={0.16} color="#0f172a" anchorX="left" anchorY="middle">
+                {b.isi}
+              </Text>
+            </group>
+          )
+        })}
+        <mesh position={[0, -T / 2 + 0.3, 0.065]}>
+          <boxGeometry args={[L - 0.5, 0.01, 0.005]} />
+          <meshStandardMaterial color="#e2e8f0" />
+        </mesh>
+        <Text position={[0, -T / 2 + 0.17, 0.07]} fontSize={0.11} color="#94a3b8" anchorX="center" anchorY="middle">
           syaifuddinzuhri.my.id
         </Text>
       </group>
-      <PapanNama nama="Dermaga & Warung Kopi" status="Buka · ngopi & kontak" warna="#F59E0B" aktif z={dalam / 2 + 1.2} x={-lebar / 2 + 3} />
     </group>
   )
 }

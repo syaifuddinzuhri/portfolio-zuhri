@@ -11,3 +11,6 @@ export const TAB_PROFIL: { id: TabProfil; judul: string; sub: string; warna: str
   { id: 'keahlian', judul: 'Keahlian', sub: 'Meja kerja', warna: '#06B6D4' },
   { id: 'perjalanan', judul: 'Perjalanan', sub: 'Pendidikan & kerja', warna: '#A78BFA' },
 ]
+
+/** Kelompok keahlian diurutkan per lantai Menara Skill (1 = dasar, 6 = puncak). */
+export const LANTAI_SKILL = [...PROFIL.keahlian].sort((a, b) => a.lantai - b.lantai)

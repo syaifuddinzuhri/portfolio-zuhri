@@ -111,7 +111,14 @@ export function Pemain() {
     const px = s.mode === 'kaki' ? o.x : m.x
     const pz = s.mode === 'kaki' ? o.z : m.z
     let titikDekat: string | null = null
-    for (const t of TITIK_INTERAKSI) if (Math.hypot(px - t.dunia.x, pz - t.dunia.z) < 1.9) titikDekat = t.id
+    let jarakDekat = 1.9
+    for (const t of TITIK_INTERAKSI) {
+      const j = Math.hypot(px - t.dunia.x, pz - t.dunia.z)
+      if (j < jarakDekat) {
+        jarakDekat = j
+        titikDekat = t.id
+      }
+    }
     if (kendali && input.aksi && titikDekat && (s.mode === 'kaki' || Math.abs(m.v) < 3)) {
       useGame.getState().bukaPanel(titikDekat)
       input.aksi = false

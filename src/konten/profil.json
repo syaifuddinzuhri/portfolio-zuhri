@@ -37,6 +37,16 @@
         "Java",
         "SQL",
         "HTML & CSS"
+      ],
+      "lantai": 2,
+      "ringkas": "Bahasa pemrograman yang saya pakai sehari-hari.",
+      "bisa": [
+        "Logika bisnis yang rapi dan mudah dirawat",
+        "Skrip otomasi dan pengolahan data"
+      ],
+      "contoh": [
+        "RuangMS (PHP & JavaScript)",
+        "Bot pemantau pasar (Python)"
       ]
     },
     {
@@ -52,6 +62,18 @@
         "Tailwind CSS",
         "Bootstrap",
         "Three.js / React Three Fiber"
+      ],
+      "lantai": 4,
+      "ringkas": "Tampilan yang cepat, responsif, dan enak dipakai.",
+      "bisa": [
+        "Dashboard admin dan aplikasi web",
+        "Landing page dan undangan digital",
+        "Pengalaman 3D interaktif seperti kota ini"
+      ],
+      "contoh": [
+        "Kota Digital Zuhri (React Three Fiber)",
+        "Frontend Nuxt.js di Floothink",
+        "Undangan pernikahan digital (Next.js)"
       ]
     },
     {
@@ -66,6 +88,18 @@
         "Express",
         "REST API",
         "Webhook & integrasi pihak ketiga"
+      ],
+      "lantai": 3,
+      "ringkas": "Server, API, dan integrasi yang menyambungkan semuanya.",
+      "bisa": [
+        "REST API, login, dan hak akses",
+        "Integrasi pembayaran, WhatsApp, dan layanan pihak ketiga",
+        "Sistem kasir, sewa, dan inventaris"
+      ],
+      "contoh": [
+        "Fullstack Laravel di StafBook",
+        "Aplikasi kasir dan rental",
+        "Panel layanan media sosial"
       ]
     },
     {
@@ -77,6 +111,17 @@
         "Android",
         "Aplikasi ujian terkunci (exam browser)",
         "Notifikasi & WhatsApp gateway"
+      ],
+      "lantai": 5,
+      "ringkas": "Aplikasi di HP dan tablet yang dipakai langsung di lapangan.",
+      "bisa": [
+        "Aplikasi Android dan Flutter",
+        "Aplikasi ujian yang mengunci layar",
+        "Notifikasi ke orang tua lewat WhatsApp"
+      ],
+      "contoh": [
+        "MS Smart Test (aplikasi ujian Android)",
+        "MS SIAGA (absen wajah di tablet)"
       ]
     },
     {
@@ -90,6 +135,18 @@
         "Pengembangan dibantu AI (Claude Code)",
         "Bot otomasi Python",
         "Pengenalan wajah untuk absensi"
+      ],
+      "lantai": 6,
+      "ringkas": "Puncak menara: AI yang dipasang ke alur kerja nyata.",
+      "bisa": [
+        "Chatbot dan asisten yang paham data sendiri",
+        "Agen AI yang mengerjakan tugas berulang",
+        "Produksi konten dan video dibantu AI"
+      ],
+      "contoh": [
+        "Kumpulan Claude skill untuk produksi video",
+        "Bot analisis tren pasar",
+        "Panel media sosial berbasis AI"
       ]
     },
     {
@@ -104,6 +161,17 @@
         "Linux VPS",
         "Git & GitHub Actions (CI/CD)",
         "cPanel / hPanel"
+      ],
+      "lantai": 1,
+      "ringkas": "Fondasi menara: data tersimpan aman dan aplikasi tetap jalan.",
+      "bisa": [
+        "Desain database dan optimasi query",
+        "Deploy otomatis (CI/CD) ke VPS atau hosting",
+        "Cadangan dan pemulihan data"
+      ],
+      "contoh": [
+        "Deploy otomatis situs ini lewat GitHub Actions",
+        "Server aplikasi RuangMS"
       ]
     }
   ],

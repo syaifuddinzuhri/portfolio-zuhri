@@ -5,7 +5,7 @@ import { input, klakson, pemicuAksi, pemicuLompat } from '../pemain/kontrol'
 import { PetaMini } from './PetaMini'
 import { Sosial } from './Sosial'
 import { APLIKASI } from '../konten/ruangms'
-import { TAB_PROFIL } from '../konten/profil'
+import { LANTAI_SKILL, TAB_PROFIL } from '../konten/profil'
 
 const BUSUR = 2 * Math.PI * 42 * 0.75
 
@@ -41,7 +41,9 @@ export function Hud() {
         const k = hp ? '' : '<kbd>F</kbd> '
         const app = p.startsWith('buka:') ? APLIKASI.find((a) => `buka:${a.id}` === p) : undefined
         const tab = p.startsWith('buka:rumah:') ? TAB_PROFIL.find((t) => `buka:rumah:${t.id}` === p) : undefined
-        if (tab) petunjuk.current.innerHTML = hp ? `Tekan ✋ untuk melihat <b>${tab.judul}</b>` : `${k}Lihat <b>${tab.judul}</b> · ${tab.sub}`
+        const lantai = p.startsWith('buka:skill:') ? LANTAI_SKILL[Number(p.slice(11)) - 1] : undefined
+        if (lantai) petunjuk.current.innerHTML = hp ? `Tekan ✋ untuk melihat <b>Lantai ${lantai.lantai}</b>` : `${k}Lihat <b>Lantai ${lantai.lantai}</b> · ${lantai.kelompok}`
+        else if (tab) petunjuk.current.innerHTML = hp ? `Tekan ✋ untuk melihat <b>${tab.judul}</b>` : `${k}Lihat <b>${tab.judul}</b> · ${tab.sub}`
         else if (app) petunjuk.current.innerHTML = hp ? `Tekan ✋ untuk melihat <b>${app.nama}</b>` : `${k}Lihat <b>${app.nama}</b> · ${app.tempat}`
         else if (p === 'turun') petunjuk.current.innerHTML = hp ? 'Tekan 🚶 untuk turun & jalan kaki' : `${k}Turun & jalan kaki`
         else if (p === 'naik') petunjuk.current.innerHTML = hp ? 'Tekan 🏍️ untuk naik motor' : `${k}Naik motor`
