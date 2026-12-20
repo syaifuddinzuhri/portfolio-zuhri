@@ -1,0 +1,117 @@
+import { useLayoutEffect, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
+import * as THREE from 'three'
+import { LAMPU } from './tataLetak'
+
+const BATU = '#ece6da'
+
+export function Bundaran() {
+  const air = useRef<THREE.Group>(null)
+  useFrame(({ clock }) => {
+    air.current?.children.forEach((c, i) => {
+      const t = clock.elapsedTime * 3 + i
+      c.scale.y = 1 + Math.sin(t) * 0.08
+    })
+  })
+  return (
+    <group>
+      {/* pulau bundaran */}
+      <mesh position-y={0.12} receiveShadow castShadow>
+        <cylinderGeometry args={[5.6, 5.6, 0.24, 64]} />
+        <meshStandardMaterial color="#d8d3c8" roughness={0.8} />
+      </mesh>
+      <mesh position-y={0.25} receiveShadow>
+        <cylinderGeometry args={[5.2, 5.2, 0.04, 64]} />
+        <meshStandardMaterial color="#5f9e4a" roughness={1} />
+      </mesh>
+      {/* kolam */}
+      <mesh position-y={0.55} castShadow receiveShadow>
+        <cylinderGeometry args={[4.2, 4.3, 0.6, 48, 1, true]} />
+        <meshStandardMaterial color={BATU} roughness={0.6} side={THREE.DoubleSide} />
+      </mesh>
+      <mesh position-y={0.86} rotation-x={-Math.PI / 2} castShadow>
+        <ringGeometry args={[3.95, 4.35, 48]} />
+        <meshStandardMaterial color={BATU} roughness={0.5} />
+      </mesh>
+      <mesh position-y={0.7} rotation-x={-Math.PI / 2}>
+        <circleGeometry args={[4.1, 48]} />
+        <meshStandardMaterial color="#2a8fbf" roughness={0.05} metalness={0.3} />
+      </mesh>
+      {/* air mancur melingkar */}
+      <group ref={air}>
+        {Array.from({ length: 12 }, (_, i) => {
+          const a = (i / 12) * Math.PI * 2
+          return (
+            <mesh key={i} position={[Math.sin(a) * 3.2, 1.6, Math.cos(a) * 3.2]} rotation={[Math.cos(a) * -0.35, 0, Math.sin(a) * 0.35]}>
+              <coneGeometry args={[0.18, 1.9, 8, 1, true]} />
+              <meshStandardMaterial color="#e0f6ff" transparent opacity={0.55} emissive="#bfe9ff" emissiveIntensity={0.4} roughness={0.1} depthWrite={false} />
+            </mesh>
+          )
+        })}
+      </group>
+      {/* tugu: undakan, badan ramping, mahkota emas */}
+      {[
+        [2.2, 0.5, 0.9],
+        [1.7, 0.5, 1.4],
+        [1.3, 0.6, 1.95],
+      ].map(([r, h, y], i) => (
+        <mesh key={i} position-y={y} castShadow receiveShadow>
+          <cylinderGeometry args={[r, r + 0.1, h, 8]} />
+          <meshStandardMaterial color={BATU} roughness={0.55} />
+        </mesh>
+      ))}
+      <mesh position-y={8.2} castShadow receiveShadow>
+        <cylinderGeometry args={[0.45, 0.95, 12, 4]} />
+        <meshStandardMaterial color="#f6f1e7" roughness={0.4} />
+      </mesh>
+      <mesh position-y={14.4} castShadow>
+        <cylinderGeometry args={[0.7, 0.5, 0.5, 8]} />
+        <meshStandardMaterial color="#c9a227" metalness={1} roughness={0.25} />
+      </mesh>
+      <mesh position-y={15.4} castShadow>
+        <octahedronGeometry args={[0.85, 0]} />
+        <meshStandardMaterial color="#ffd54a" emissive="#ffb300" emissiveIntensity={1.6} metalness={1} roughness={0.2} toneMapped={false} />
+      </mesh>
+    </group>
+  )
+}
+
+export function LampuJalan() {
+  const tiang = useRef<THREE.InstancedMesh>(null)
+  const lengan = useRef<THREE.InstancedMesh>(null)
+  const kepala = useRef<THREE.InstancedMesh>(null)
+  useLayoutEffect(() => {
+    const o = new THREE.Object3D()
+    LAMPU.forEach((l, i) => {
+      o.position.set(l.x, 3.5, l.z)
+      o.rotation.set(0, l.arah, 0)
+      o.updateMatrix()
+      tiang.current!.setMatrixAt(i, o.matrix)
+      o.translateY(3.4)
+      o.translateZ(0.9)
+      o.updateMatrix()
+      lengan.current!.setMatrixAt(i, o.matrix)
+      o.translateZ(0.8)
+      o.translateY(-0.12)
+      o.updateMatrix()
+      kepala.current!.setMatrixAt(i, o.matrix)
+    })
+    ;[tiang, lengan, kepala].forEach((r) => (r.current!.instanceMatrix.needsUpdate = true))
+  }, [])
+  return (
+    <group>
+      <instancedMesh ref={tiang} args={[undefined, undefined, LAMPU.length]} castShadow>
+        <cylinderGeometry args={[0.07, 0.11, 7, 8]} />
+        <meshStandardMaterial color="#39414b" metalness={0.7} roughness={0.35} />
+      </instancedMesh>
+      <instancedMesh ref={lengan} args={[undefined, undefined, LAMPU.length]} castShadow>
+        <boxGeometry args={[0.08, 0.08, 1.9]} />
+        <meshStandardMaterial color="#39414b" metalness={0.7} roughness={0.35} />
+      </instancedMesh>
+      <instancedMesh ref={kepala} args={[undefined, undefined, LAMPU.length]}>
+        <boxGeometry args={[0.32, 0.12, 0.7]} />
+        <meshStandardMaterial color="#fff3d6" emissive="#ffd9a0" emissiveIntensity={2.2} toneMapped={false} />
+      </instancedMesh>
+    </group>
+  )
+}

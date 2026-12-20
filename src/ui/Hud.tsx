@@ -1,0 +1,101 @@
+import { useEffect, useRef } from 'react'
+import { telemetri, useGame } from '../state'
+import { SITUS } from '../konten/situs'
+import { input, klakson, pemicuAksi, pemicuLompat } from '../pemain/kontrol'
+import { PetaMini } from './PetaMini'
+import { Sosial } from './Sosial'
+
+const BUSUR = 2 * Math.PI * 42 * 0.75
+
+export function Hud() {
+  const angka = useRef<HTMLSpanElement>(null)
+  const busur = useRef<SVGCircleElement>(null)
+  const mode = useRef<HTMLSpanElement>(null)
+  const petunjuk = useRef<HTMLDivElement>(null)
+  const tombolAksi = useRef<HTMLButtonElement>(null)
+  const peta = useRef<HTMLDivElement>(null)
+  const { suara, toggleSuara } = useGame()
+
+  useEffect(() => {
+    let id = 0
+    let terakhir = ''
+    const loop = () => {
+      const kmj = Math.round(Math.abs(telemetri.kecepatan) * 3.6)
+      if (angka.current) angka.current.textContent = String(kmj)
+      if (busur.current) busur.current.style.strokeDashoffset = String(BUSUR * (1 - Math.min(kmj / 90, 1)))
+      if (mode.current) mode.current.textContent = telemetri.naik ? '🏍️ Naik motor' : '🚶 Jalan kaki'
+      if (tombolAksi.current) tombolAksi.current.textContent = telemetri.naik ? '🚶' : '🏍️'
+      const p = telemetri.petunjuk
+      if (p !== terakhir && petunjuk.current) {
+        terakhir = p
+        petunjuk.current.classList.toggle('tampil', !!p)
+        const hp = matchMedia('(pointer: coarse)').matches
+        const k = hp ? '' : '<kbd>F</kbd> '
+        if (p === 'turun') petunjuk.current.innerHTML = hp ? 'Tekan 🚶 untuk turun & jalan kaki' : `${k}Turun & jalan kaki`
+        else if (p === 'naik') petunjuk.current.innerHTML = hp ? 'Tekan 🏍️ untuk naik motor' : `${k}Naik motor`
+        else if (p) petunjuk.current.textContent = p
+      }
+      peta.current?.classList.toggle('tampil', telemetri.siap)
+      id = requestAnimationFrame(loop)
+    }
+    loop()
+    return () => cancelAnimationFrame(id)
+  }, [])
+
+  return (
+    <>
+      <div className="hud-kiri-atas">
+        <div className="merek">
+          <span className="logo-tanda kecil">Z</span>
+          <div className="merek-teks">
+            <b>{SITUS.nama}</b>
+            <span ref={mode} className="mode">🏍️ Naik motor</span>
+          </div>
+        </div>
+      </div>
+      <div className="hud-kanan-atas">
+        <Sosial />
+        <button className="pil" onClick={toggleSuara} aria-label="Suara">
+          {suara ? '🔊' : '🔇'}
+        </button>
+      </div>
+      <div ref={peta} className="hud-peta">
+        <PetaMini />
+      </div>
+      <div ref={petunjuk} className="petunjuk-aksi" />
+      <div className="speedo">
+        <svg viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="42" className="speedo-latar" strokeDasharray={`${BUSUR} 999`} />
+          <circle ref={busur} cx="50" cy="50" r="42" className="speedo-isi" strokeDasharray={`${BUSUR} 999`} style={{ strokeDashoffset: BUSUR }} />
+        </svg>
+        <div className="speedo-angka">
+          <span ref={angka}>0</span>
+          <small>km/j</small>
+        </div>
+      </div>
+      <div className="hud-kiri-bawah hanya-laptop">
+        <kbd>WASD</kbd> jalan <kbd>Shift</kbd> ngebut <kbd>F</kbd> turun/naik <kbd>Spasi</kbd> rem/lompat <kbd>H</kbd> klakson
+      </div>
+      <div className="tombol-hp-grup hanya-hp">
+        <button ref={tombolAksi} className="tombol-hp besar" onPointerDown={pemicuAksi} aria-label="Turun atau naik motor">
+          🚶
+        </button>
+        <button
+          className="tombol-hp"
+          onPointerDown={() => {
+            pemicuLompat()
+            input.rem = true
+          }}
+          onPointerUp={() => (input.rem = false)}
+          onPointerCancel={() => (input.rem = false)}
+          aria-label="Rem atau lompat"
+        >
+          ⤒
+        </button>
+        <button className="tombol-hp" onPointerDown={klakson} aria-label="Klakson">
+          📯
+        </button>
+      </div>
+    </>
+  )
+}
