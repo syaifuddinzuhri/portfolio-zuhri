@@ -163,7 +163,12 @@ portfolio-zuhri/
   - **Zona:** Gedung Sekolah RuangMS (2 lantai, selasar, lapangan basket, bendera berkibar, gerbang, 4 titik cahaya aplikasi), Dermaga & Warung Kopi (warung, meja payung, dermaga, perahu), 4 lokasi proyek "Segera dibuka" (pagar seng, rangka beton, crane berputar).
   - **UI:** halaman pembuka sinematik (kamera udara berputar, judul animasi, tombol Mulai Jelajah, kartu kontrol), transisi kamera terbang ke motor, HUD kaca, speedometer, peta mini yang berputar mengikuti kamera, petunjuk aksi, joystick + tombol HP, suara mesin dan klakson sintetis, kamera bisa diputar dengan diseret.
   - **Mode biasa dihapus** atas permintaan pemilik. Tanpa WebGL, halaman pembuka menampilkan pesan.
-- **Sisa fase 1–2:** isi panel 4 aplikasi RuangMS (titik cahaya sudah ada), siang–malam, uji di HP sungguhan.
+- **20 Des 2026 · Fase 2, isi RuangMS:**
+  - Kartu sambutan muncul saat mendekati sekolah. 4 petugas (NPC) berdiri di titik cahaya dan melambai saat didekati.
+  - Di dekat titik cahaya, tekan **F** (atau tombol ✋ di HP) untuk membuka panel aplikasi: SATRIA, SIAGA, SAKTI, Smart Test. Tiap panel berisi warna aplikasi, 5 fitur, 2 andalan, tampilan layar contoh (data contoh, bukan data siswa asli), dan tombol WhatsApp dengan pesan yang sudah terisi.
+  - Titik yang sudah dikunjungi diberi tanda ✓, dan HUD menghitung x/4. Setelah keempatnya dikunjungi, pemain mendapat lencana **Satu Sumber Data** (alur data antar aplikasi), lalu garis cahaya muncul di lapangan.
+  - Nama sekolah tertentu tidak ditampilkan (permintaan pemilik). Teksnya cukup "dipakai di banyak sekolah".
+- **Sisa:** siang–malam, uji di HP sungguhan, mini-game (fase 3), gambar pratinjau OG.
 
 ## 10. Yang masih ditunggu dari pemilik
 

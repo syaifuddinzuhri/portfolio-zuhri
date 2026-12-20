@@ -4,6 +4,7 @@ import { SITUS } from '../konten/situs'
 import { input, klakson, pemicuAksi, pemicuLompat } from '../pemain/kontrol'
 import { PetaMini } from './PetaMini'
 import { Sosial } from './Sosial'
+import { APLIKASI } from '../konten/ruangms'
 
 const BUSUR = 2 * Math.PI * 42 * 0.75
 
@@ -14,6 +15,7 @@ export function Hud() {
   const petunjuk = useRef<HTMLDivElement>(null)
   const tombolAksi = useRef<HTMLButtonElement>(null)
   const peta = useRef<HTMLDivElement>(null)
+  const progres = useRef<HTMLSpanElement>(null)
   const { suara, toggleSuara } = useGame()
 
   useEffect(() => {
@@ -24,14 +26,21 @@ export function Hud() {
       if (angka.current) angka.current.textContent = String(kmj)
       if (busur.current) busur.current.style.strokeDashoffset = String(BUSUR * (1 - Math.min(kmj / 90, 1)))
       if (mode.current) mode.current.textContent = telemetri.naik ? '🏍️ Naik motor' : '🚶 Jalan kaki'
-      if (tombolAksi.current) tombolAksi.current.textContent = telemetri.naik ? '🚶' : '🏍️'
+      if (tombolAksi.current) tombolAksi.current.textContent = telemetri.petunjuk.startsWith('buka:') ? '✋' : telemetri.naik ? '🚶' : '🏍️'
+      if (progres.current) {
+        const n = useGame.getState().dikunjungi.length
+        progres.current.textContent = `RuangMS ${Math.min(n, 4)}/4`
+        progres.current.classList.toggle('lengkap', n >= 4)
+      }
       const p = telemetri.petunjuk
       if (p !== terakhir && petunjuk.current) {
         terakhir = p
         petunjuk.current.classList.toggle('tampil', !!p)
         const hp = matchMedia('(pointer: coarse)').matches
         const k = hp ? '' : '<kbd>F</kbd> '
-        if (p === 'turun') petunjuk.current.innerHTML = hp ? 'Tekan 🚶 untuk turun & jalan kaki' : `${k}Turun & jalan kaki`
+        const app = p.startsWith('buka:') ? APLIKASI.find((a) => `buka:${a.id}` === p) : undefined
+        if (app) petunjuk.current.innerHTML = hp ? `Tekan ✋ untuk melihat <b>${app.nama}</b>` : `${k}Lihat <b>${app.nama}</b> · ${app.tempat}`
+        else if (p === 'turun') petunjuk.current.innerHTML = hp ? 'Tekan 🚶 untuk turun & jalan kaki' : `${k}Turun & jalan kaki`
         else if (p === 'naik') petunjuk.current.innerHTML = hp ? 'Tekan 🏍️ untuk naik motor' : `${k}Naik motor`
         else if (p) petunjuk.current.textContent = p
       }
@@ -52,6 +61,7 @@ export function Hud() {
             <span ref={mode} className="mode">🏍️ Naik motor</span>
           </div>
         </div>
+        <span ref={progres} className="progres" title="Titik RuangMS yang sudah dikunjungi">RuangMS 0/4</span>
       </div>
       <div className="hud-kanan-atas">
         <Sosial />

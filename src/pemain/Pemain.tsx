@@ -5,7 +5,7 @@ import { input } from './kontrol'
 import { ModelMotor, buatRefMotor, JARI_RODA } from './ModelMotor'
 import { ModelOrang, POSE_BERDIRI, POSE_DUDUK, TINGGI_PANGGUL, buatSendi, poseJalan, terapkanPose } from './ModelOrang'
 import { telemetri, useGame } from '../state'
-import { dalamBangunan, dorongKeluar } from '../dunia/tataLetak'
+import { TITIK_RUANGMS, dalamBangunan, dorongKeluar } from '../dunia/tataLetak'
 import { suaraMesin } from '../suara/sfx'
 
 const FISIKA = {
@@ -92,7 +92,22 @@ export function Pemain() {
     const o = s.o
     const kam = s.kam
     const main = modeGame === 'main'
-    const kendali = main && kam.siap
+    const panelTerbuka = useGame.getState().panel !== null || useGame.getState().lencana === 'baru'
+    const kendali = main && kam.siap && !panelTerbuka
+
+    // titik interaksi terdekat (dari posisi pemain saat ini)
+    const px = s.mode === 'kaki' ? o.x : m.x
+    const pz = s.mode === 'kaki' ? o.z : m.z
+    let titikDekat: string | null = null
+    for (const t of TITIK_RUANGMS) if (Math.hypot(px - t.dunia.x, pz - t.dunia.z) < 1.9) titikDekat = t.id
+    if (kendali && input.aksi && titikDekat && (s.mode === 'kaki' || Math.abs(m.v) < 3)) {
+      useGame.getState().bukaPanel(titikDekat)
+      input.aksi = false
+    }
+    if (panelTerbuka) {
+      input.aksi = false
+      input.lompat = false
+    }
 
     // ---------------- motor ----------------
     const naik = s.mode === 'motor'
@@ -112,7 +127,7 @@ export function Pemain() {
       if (input.aksi) m.ingintTurun = true
       if (m.ingintTurun) gas = 0
     }
-    const remKeras = (naik && input.rem) || m.ingintTurun
+    const remKeras = (naik && input.rem) || m.ingintTurun || panelTerbuka
     const maks = ngebut ? FISIKA.maksNgebut : FISIKA.maks
     if (gas > 0) m.v += (m.v < 0 ? FISIKA.rem : FISIKA.percepatan * (1 - Math.max(0, m.v) / (maks * 1.25))) * gas * dt
     else if (gas < 0) m.v += (m.v > 0 ? FISIKA.rem : FISIKA.percepatan * 0.5) * gas * dt
@@ -326,9 +341,11 @@ export function Pemain() {
     telemetri.motorX = m.x
     telemetri.motorZ = m.z
     telemetri.siap = kam.siap
-    telemetri.petunjuk = !kam.siap
+    telemetri.petunjuk = !kam.siap || panelTerbuka
       ? ''
-      : s.mode === 'motor'
+      : titikDekat && (s.mode === 'kaki' || Math.abs(m.v) < 3)
+        ? `buka:${titikDekat}`
+        : s.mode === 'motor'
         ? m.ingintTurun
           ? 'Mengerem…'
           : Math.abs(m.v) < 2

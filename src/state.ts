@@ -6,8 +6,17 @@ type Mode = 'muka' | 'main'
 interface StatusGame {
   mode: Mode
   suara: boolean
+  /** Panel aplikasi RuangMS yang sedang terbuka. */
+  panel: string | null
+  /** Titik RuangMS yang sudah dikunjungi (disimpan). */
+  dikunjungi: string[]
+  /** Lencana "Satu Sumber Data": null = belum, 'baru' = perlu ditampilkan, 'sudah' = sudah dilihat. */
+  lencana: null | 'baru' | 'sudah'
   setMode: (m: Mode) => void
   toggleSuara: () => void
+  bukaPanel: (id: string) => void
+  tutupPanel: () => void
+  tutupLencana: () => void
 }
 
 export const useGame = create<StatusGame>()(
@@ -15,10 +24,18 @@ export const useGame = create<StatusGame>()(
     (set) => ({
       mode: 'muka',
       suara: true,
+      panel: null,
+      dikunjungi: [],
+      lencana: null,
       setMode: (mode) => set({ mode }),
       toggleSuara: () => set((s) => ({ suara: !s.suara })),
+      bukaPanel: (id) =>
+        set((s) => ({ panel: id, dikunjungi: s.dikunjungi.includes(id) ? s.dikunjungi : [...s.dikunjungi, id] })),
+      tutupPanel: () =>
+        set((s) => ({ panel: null, lencana: s.lencana === null && s.dikunjungi.length >= 4 ? 'baru' : s.lencana })),
+      tutupLencana: () => set({ lencana: 'sudah' }),
     }),
-    { name: 'kampung-zuhri', partialize: (s) => ({ suara: s.suara }) },
+    { name: 'kampung-zuhri', partialize: (s) => ({ suara: s.suara, dikunjungi: s.dikunjungi, lencana: s.lencana === 'baru' ? null : s.lencana }) },
   ),
 )
 

@@ -1,8 +1,13 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Text } from '@react-three/drei'
+import { Billboard, Text } from '@react-three/drei'
 import * as THREE from 'three'
 import { PapanNama } from './Papan'
+import { NPC } from './NPC'
+import { APLIKASI, type Aplikasi } from '../konten/ruangms'
+import { TITIK_RUANGMS } from '../dunia/tataLetak'
+import { useGame } from '../state'
+import type { Gaya } from '../pemain/ModelOrang'
 
 const DINDING = '#f4ecdc'
 const BIRU = '#2563EB'
@@ -11,13 +16,6 @@ const DALAM_KELAS = 5
 const LANTAI = 3.5
 const Z_DINDING = -8.6 // pusat ruang kelas
 const Z_SELASAR = -4.3 // tepi depan selasar
-
-export const TITIK_RUANGMS = [
-  { id: 'satria', nama: 'MS SATRIA', tempat: 'Ruang TU', warna: '#F97316', x: -7.5, z: -2.2 },
-  { id: 'smarttest', nama: 'MS Smart Test', tempat: 'Lab Komputer', warna: '#22C55E', x: 0, z: -2.2 },
-  { id: 'sakti', nama: 'MS SAKTI', tempat: 'Loket Bayar', warna: '#EF4444', x: 7.5, z: -2.2 },
-  { id: 'siaga', nama: 'MS SIAGA', tempat: 'Gerbang', warna: '#14B8A6', x: 6.5, z: 9.5 },
-]
 
 function Jendela({ x, y, z }: { x: number; y: number; z: number }) {
   return (
@@ -100,13 +98,21 @@ function Bendera() {
   )
 }
 
-function Ring({ warna, nama, tempat, x, z }: (typeof TITIK_RUANGMS)[number]) {
+const GAYA_NPC: Record<string, Gaya> = {
+  satria: { jaket: '#f1e4c8', kaos: '#f97316', celana: '#1f2937', tutup: 'hijab', warnaTutup: '#ea580c' },
+  smart: { jaket: '#166534', kaos: '#ffffff', celana: '#1f2937', tutup: 'peci', warnaTutup: '#111111' },
+  sakti: { jaket: '#7f1d1d', kaos: '#fde68a', celana: '#1f2937', tutup: 'hijab', warnaTutup: '#b45309' },
+  siaga: { jaket: '#1e3a5f', kaos: '#cbd5e1', celana: '#1e293b', tutup: 'topi', warnaTutup: '#1e3a5f' },
+}
+
+function Ring({ app, x, z, sudah }: { app: Aplikasi; x: number; z: number; sudah: boolean }) {
   const ref = useRef<THREE.Group>(null)
+  const warna = app.warna
   useFrame(({ clock }) => {
     const t = clock.elapsedTime
     if (ref.current) {
       ref.current.children[0].scale.setScalar(1 + Math.sin(t * 2.5 + x) * 0.06)
-      ref.current.children[1].position.y = 0.9 + Math.sin(t * 2 + x) * 0.1
+      ref.current.children[1].position.y = 1.0 + Math.sin(t * 2 + x) * 0.1
       ref.current.children[1].rotation.y = t * 1.2
     }
   })
@@ -115,28 +121,80 @@ function Ring({ warna, nama, tempat, x, z }: (typeof TITIK_RUANGMS)[number]) {
       <group ref={ref}>
         <mesh rotation-x={-Math.PI / 2} position-y={0.05}>
           <ringGeometry args={[0.95, 1.25, 48]} />
-          <meshStandardMaterial color={warna} emissive={warna} emissiveIntensity={2.5} toneMapped={false} transparent opacity={0.9} />
+          <meshStandardMaterial color={warna} emissive={warna} emissiveIntensity={sudah ? 1.2 : 2.8} toneMapped={false} transparent opacity={0.9} />
         </mesh>
-        <mesh position-y={0.9}>
-          <octahedronGeometry args={[0.28, 0]} />
+        <mesh position-y={1.0}>
+          {sudah ? <torusKnotGeometry args={[0.16, 0.05, 48, 8]} /> : <octahedronGeometry args={[0.28, 0]} />}
           <meshStandardMaterial color={warna} emissive={warna} emissiveIntensity={1.8} toneMapped={false} />
         </mesh>
       </group>
       <mesh rotation-x={-Math.PI / 2} position-y={0.04}>
         <circleGeometry args={[0.95, 40]} />
-        <meshStandardMaterial color={warna} transparent opacity={0.18} />
+        <meshStandardMaterial color={warna} transparent opacity={0.2} />
       </mesh>
-      <Text position={[0, 1.75, 0]} fontSize={0.32} color="#ffffff" outlineWidth={0.03} outlineColor="#0f172a" anchorX="center">
-        {nama}
-      </Text>
-      <Text position={[0, 1.42, 0]} fontSize={0.2} color="#e2e8f0" outlineWidth={0.02} outlineColor="#0f172a" anchorX="center">
-        {tempat}
-      </Text>
+      <Billboard position={[0, 1.7, 0]}>
+        <Text position-y={0.17} fontSize={0.3} color="#ffffff" outlineWidth={0.03} outlineColor="#0f172a" anchorX="center">
+          {sudah ? `✓ ${app.nama}` : app.nama}
+        </Text>
+        <Text position-y={-0.15} fontSize={0.19} color="#e2e8f0" outlineWidth={0.02} outlineColor="#0f172a" anchorX="center">
+          {app.tempat}
+        </Text>
+      </Billboard>
+    </group>
+  )
+}
+
+/** Garis cahaya dari keempat titik ke bola emas di tengah lapangan (setelah semua dikunjungi). */
+function SatuSumber() {
+  const grup = useRef<THREE.Group>(null)
+  const pusat = useMemo(() => new THREE.Vector3(-2.5, 6.5, 3.6), [])
+  const tabung = useMemo(
+    () =>
+      TITIK_RUANGMS.map((t) => {
+        const a = new THREE.Vector3(t.x, 1.0, t.z)
+        const tengah = a.clone().lerp(pusat, 0.5).add(new THREE.Vector3(0, 3, 0))
+        return { geo: new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, tengah, pusat), 48, 0.06, 8, false), warna: APLIKASI.find((p) => p.id === t.id)!.warna }
+      }),
+    [pusat],
+  )
+  const muncul = useRef(0)
+  useFrame(({ clock }, dt) => {
+    muncul.current = Math.min(1, muncul.current + dt * 0.5)
+    const g = grup.current
+    if (!g) return
+    g.children.forEach((c, i) => {
+      if (i < tabung.length) {
+        const geo = (c as THREE.Mesh).geometry
+        geo.setDrawRange(0, Math.floor(geo.index!.count * muncul.current))
+      }
+    })
+    const bola = g.children[tabung.length]
+    bola.scale.setScalar(muncul.current * (1 + Math.sin(clock.elapsedTime * 3) * 0.08))
+    bola.rotation.y += dt
+  })
+  return (
+    <group ref={grup}>
+      {tabung.map((t, i) => (
+        <mesh key={i} geometry={t.geo}>
+          <meshStandardMaterial color={t.warna} emissive={t.warna} emissiveIntensity={3} toneMapped={false} />
+        </mesh>
+      ))}
+      <mesh position={pusat}>
+        <icosahedronGeometry args={[0.7, 1]} />
+        <meshStandardMaterial color="#facc15" emissive="#fbbf24" emissiveIntensity={3.5} toneMapped={false} metalness={1} roughness={0.2} />
+      </mesh>
+      <Billboard position={[pusat.x, pusat.y + 1.3, pusat.z]}>
+        <Text fontSize={0.42} color="#fde68a" outlineWidth={0.03} outlineColor="#0f172a" anchorX="center">
+          Satu Sumber Data
+        </Text>
+      </Billboard>
     </group>
   )
 }
 
 export function Sekolah({ lebar, dalam }: { lebar: number; dalam: number }) {
+  const dikunjungi = useGame((s) => s.dikunjungi)
+  const selesai = APLIKASI.every((a) => dikunjungi.includes(a.id))
   const kolom = useMemo(() => Array.from({ length: 9 }, (_, i) => -PANJANG / 2 + 0.3 + (i * (PANJANG - 0.6)) / 8), [])
   const atap = useMemo(() => {
     const g = new THREE.ConeGeometry(1, 1, 4, 1)
@@ -307,9 +365,13 @@ export function Sekolah({ lebar, dalam }: { lebar: number; dalam: number }) {
       </group>
 
       {TITIK_RUANGMS.map((t) => (
-        <Ring key={t.id} {...t} />
+        <Ring key={t.id} app={APLIKASI.find((a) => a.id === t.id)!} x={t.x} z={t.z} sudah={dikunjungi.includes(t.id)} />
       ))}
-      <PapanNama nama="Gedung Sekolah RuangMS" status="Buka · fase 2 menyusul" warna={BIRU} aktif z={dalam / 2 + 1.2} x={-lebar / 2 + 3} />
+      {TITIK_RUANGMS.map((t) => (
+        <NPC key={t.id} x={t.npc[0]} z={t.npc[1]} arah={t.id === 'siaga' ? -2.3 : 0} dunia={{ ...t.npcDunia, sudut: t.npcDunia.sudut }} gaya={GAYA_NPC[t.id]} />
+      ))}
+      {selesai && <SatuSumber />}
+      <PapanNama nama="Gedung Sekolah RuangMS" status="Buka · kunjungi 4 titik cahaya" warna={BIRU} aktif z={dalam / 2 + 1.2} x={-lebar / 2 + 3} />
     </group>
   )
 }

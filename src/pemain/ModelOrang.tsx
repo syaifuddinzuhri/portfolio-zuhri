@@ -49,13 +49,25 @@ export const TINGGI_PANGGUL = 0.95
 
 const KULIT = '#c98d66'
 
-export function ModelOrang({ sendi }: { sendi: Sendi }) {
+/** Gaya pakaian tokoh (pemain atau NPC). */
+export interface Gaya {
+  kulit?: string
+  jaket?: string
+  kaos?: string
+  celana?: string
+  tutup?: 'rambut' | 'hijab' | 'peci' | 'topi'
+  warnaTutup?: string
+}
+
+export function ModelOrang({ sendi, gaya = {} }: { sendi: Sendi; gaya?: Gaya }) {
+  const tutup = gaya.tutup ?? 'rambut'
   const bahan = useMemo(
     () => ({
-      kulit: new THREE.MeshStandardMaterial({ color: KULIT, roughness: 0.6 }),
-      jaket: new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.75 }),
-      kaos: new THREE.MeshStandardMaterial({ color: '#facc15', roughness: 0.8 }),
-      celana: new THREE.MeshStandardMaterial({ color: '#c8b48a', roughness: 0.85 }),
+      kulit: new THREE.MeshStandardMaterial({ color: gaya.kulit ?? KULIT, roughness: 0.6 }),
+      jaket: new THREE.MeshStandardMaterial({ color: gaya.jaket ?? '#1e293b', roughness: 0.75 }),
+      kaos: new THREE.MeshStandardMaterial({ color: gaya.kaos ?? '#facc15', roughness: 0.8 }),
+      celana: new THREE.MeshStandardMaterial({ color: gaya.celana ?? '#c8b48a', roughness: 0.85 }),
+      tutup: new THREE.MeshStandardMaterial({ color: gaya.warnaTutup ?? '#1a1410', roughness: 0.8 }),
       sepatu: new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.5 }),
       sol: new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.8 }),
       rambut: new THREE.MeshStandardMaterial({ color: '#1a1410', roughness: 0.9 }),
@@ -64,7 +76,7 @@ export function ModelOrang({ sendi }: { sendi: Sendi }) {
       garisHelm: new THREE.MeshStandardMaterial({ color: '#2563eb', roughness: 0.4 }),
       visor: new THREE.MeshStandardMaterial({ color: '#0b1220', metalness: 0.9, roughness: 0.05 }),
     }),
-    [],
+    [gaya.kulit, gaya.jaket, gaya.kaos, gaya.celana, gaya.warnaTutup],
   )
   const set = <K extends keyof Sendi>(k: K) => (o: THREE.Group | null) => void (sendi[k] = o as Sendi[K])
 
@@ -125,10 +137,44 @@ export function ModelOrang({ sendi }: { sendi: Sendi }) {
           <mesh position-y={0.13} scale={[0.92, 1.05, 1]} material={bahan.kulit} castShadow>
             <sphereGeometry args={[0.12, 24, 20]} />
           </mesh>
-          {/* rambut */}
-          <mesh position={[0, 0.16, -0.012]} scale={[0.97, 1, 1.02]} material={bahan.rambut} castShadow>
-            <sphereGeometry args={[0.122, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.52]} />
-          </mesh>
+          {/* rambut / tutup kepala */}
+          {tutup !== 'hijab' && (
+            <mesh position={[0, 0.16, -0.012]} scale={[0.97, 1, 1.02]} material={bahan.rambut} castShadow>
+              <sphereGeometry args={[0.122, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.52]} />
+            </mesh>
+          )}
+          {tutup === 'hijab' && (
+            <group>
+              <mesh position={[0, 0.135, -0.005]} scale={[1.02, 1.1, 1.06]} material={bahan.tutup} castShadow>
+                <sphereGeometry args={[0.135, 28, 20, Math.PI / 2 + 0.62, Math.PI * 2 - 1.24, 0, Math.PI * 0.86]} />
+              </mesh>
+              <mesh position={[0, 0.2, 0.02]} scale={[1, 0.85, 1.02]} material={bahan.tutup} castShadow>
+                <sphereGeometry args={[0.132, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.42]} />
+              </mesh>
+              <mesh position-y={-0.06} material={bahan.tutup} castShadow>
+                <cylinderGeometry args={[0.11, 0.25, 0.2, 24]} />
+              </mesh>
+            </group>
+          )}
+          {tutup === 'peci' && (
+            <mesh position-y={0.235} material={bahan.tutup} castShadow>
+              <cylinderGeometry args={[0.118, 0.124, 0.085, 24]} />
+            </mesh>
+          )}
+          {tutup === 'topi' && (
+            <group position-y={0.23}>
+              <mesh material={bahan.tutup} castShadow>
+                <cylinderGeometry args={[0.13, 0.126, 0.08, 24]} />
+              </mesh>
+              <mesh position={[0, -0.03, 0.12]} rotation-x={0.25} material={bahan.tutup}>
+                <boxGeometry args={[0.2, 0.012, 0.1]} />
+              </mesh>
+              <mesh position={[0, 0.0, 0.128]}>
+                <sphereGeometry args={[0.022, 8, 8]} />
+                <meshStandardMaterial color="#facc15" metalness={1} roughness={0.3} />
+              </mesh>
+            </group>
+          )}
           {[-1, 1].map((s) => (
             <group key={s}>
               <mesh position={[s * 0.04, 0.14, 0.108]} material={bahan.mata}>

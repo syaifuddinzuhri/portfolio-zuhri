@@ -10,6 +10,8 @@ import { useGame } from './state'
 import { Hud } from './ui/Hud'
 import { Joystick } from './ui/Joystick'
 import { LayarMuka } from './ui/LayarMuka'
+import { Lencana, PanelAplikasi } from './ui/PanelAplikasi'
+import { Sambutan } from './ui/Sambutan'
 
 function cekWebGL() {
   try {
@@ -55,6 +57,9 @@ export default function App() {
         <>
           <Hud />
           <Joystick />
+          <Sambutan />
+          <PanelAplikasi />
+          <Lencana />
         </>
       )}
     </>

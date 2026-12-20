@@ -240,6 +240,23 @@ export const RINTANGAN: Rintangan[] = [
   { x: 0, z: 0, r: 4.2 }, // kolam + tugu bundaran
 ]
 
+/** Ubah posisi lokal sebuah zona ke koordinat dunia. */
+export function keDunia(zonaId: string, lx: number, lz: number) {
+  const zo = ZONA.find((z) => z.id === zonaId)!
+  const a = hadapZona(zo)
+  return { x: zo.x + Math.cos(a) * lx + Math.sin(a) * lz, z: zo.z - Math.sin(a) * lx + Math.cos(a) * lz, sudut: a }
+}
+
+/** Titik interaksi RuangMS (koordinat lokal zona sekolah) + posisi NPC-nya. */
+export const TITIK_RUANGMS = [
+  { id: 'satria', x: -7.5, z: -2.0, npc: [-7.5, -3.3] },
+  { id: 'smart', x: 0, z: -2.0, npc: [0.9, -3.3] },
+  { id: 'sakti', x: 7.5, z: -2.0, npc: [7.5, -3.3] },
+  { id: 'siaga', x: 6.5, z: 9.4, npc: [7.9, 10.6] },
+].map((t) => ({ ...t, dunia: keDunia('ruangms', t.x, t.z), npcDunia: keDunia('ruangms', t.npc[0], t.npc[1]) }))
+
+for (const t of TITIK_RUANGMS) RINTANGAN.push({ x: t.npcDunia.x, z: t.npcDunia.z, r: 0.3 })
+
 /** Rintangan bergerak (mobil), diperbarui tiap frame. */
 export const RINTANGAN_GERAK: Rintangan[] = []
 

@@ -85,3 +85,24 @@ export function suaraMesin(v: number, gas: number) {
   mesin.filter.frequency.setTargetAtTime(380 + v * 45 + Math.max(0, gas) * 300, t, 0.1)
   mesin.gain.gain.setTargetAtTime(nyala ? 0.05 + Math.min(v, 20) * 0.0025 + Math.max(0, gas) * 0.02 : 0, t, 0.15)
 }
+
+/** Bunyi "ding" saat panel dibuka; versi meriah untuk lencana. */
+export function bunyiDing(meriah = false) {
+  if (!useGame.getState().suara || !ctx) return
+  const a = audio()
+  const t = a.currentTime
+  const nada = meriah ? [523, 659, 784, 1047] : [880, 1318]
+  nada.forEach((hz, i) => {
+    const o = a.createOscillator()
+    const g = a.createGain()
+    o.type = 'sine'
+    o.frequency.value = hz
+    const mulai = t + i * (meriah ? 0.11 : 0.08)
+    g.gain.setValueAtTime(0, mulai)
+    g.gain.linearRampToValueAtTime(0.12, mulai + 0.01)
+    g.gain.exponentialRampToValueAtTime(0.001, mulai + (meriah ? 0.7 : 0.45))
+    o.connect(g).connect(a.destination)
+    o.start(mulai)
+    o.stop(mulai + 0.8)
+  })
+}
