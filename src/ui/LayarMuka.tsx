@@ -57,7 +57,7 @@ export function LayarMuka({ adaWebGL, keluar, onMulai }: { adaWebGL: boolean; ke
         </div>
         <div className="muka-kanan">
           <Sosial />
-          <button className="pil" onClick={toggleSuara}>
+          <button className="pil" onClick={() => { bukaAudio(); toggleSuara() }}>
             {suara ? '🔊 Suara' : '🔇 Suara'}
           </button>
         </div>

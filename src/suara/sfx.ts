@@ -2,14 +2,67 @@ import { useGame } from '../state'
 
 let ctx: AudioContext | null = null
 function audio() {
-  ctx ??= new AudioContext()
-  if (ctx.state === 'suspended') void ctx.resume()
+  ctx ??= new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)()
+  if (ctx.state !== 'running') void ctx.resume()
   return ctx
 }
 
-/** Dipanggil dari klik pengguna agar browser mengizinkan suara. */
+/** WAV hening 0,1 dtk; diputar lewat <audio> agar iPhone memakai jalur "playback" (tetap bunyi walau sakelar senyap aktif). */
+function wavHening() {
+  const n = 4410
+  const buf = new ArrayBuffer(44 + n * 2)
+  const v = new DataView(buf)
+  const tulis = (o: number, s: string) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)))
+  tulis(0, 'RIFF')
+  v.setUint32(4, 36 + n * 2, true)
+  tulis(8, 'WAVEfmt ')
+  v.setUint32(16, 16, true)
+  v.setUint16(20, 1, true)
+  v.setUint16(22, 1, true)
+  v.setUint32(24, 44100, true)
+  v.setUint32(28, 88200, true)
+  v.setUint16(32, 2, true)
+  v.setUint16(34, 16, true)
+  tulis(36, 'data')
+  v.setUint32(40, n * 2, true)
+  return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }))
+}
+
+let elHening: HTMLAudioElement | null = null
+let pemantau = false
+
+/** Dipanggil dari sentuhan/klik pengguna agar browser (terutama di HP) mengizinkan suara. */
 export function bukaAudio() {
-  audio()
+  // Safari 16.4+: minta jalur audio "playback" agar tidak ikut dibisukan sakelar senyap
+  const sesi = (navigator as unknown as { audioSession?: { type: string } }).audioSession
+  if (sesi) sesi.type = 'playback'
+  const a = audio()
+  // bunyi hening sesaat membuka kunci audio di iOS lama
+  const b = a.createBuffer(1, 1, 22050)
+  const s = a.createBufferSource()
+  s.buffer = b
+  s.connect(a.destination)
+  s.start(0)
+  if (!elHening) {
+    elHening = new Audio(wavHening())
+    elHening.loop = true
+    elHening.volume = 0.01
+    elHening.setAttribute('playsinline', '')
+  }
+  void elHening.play().catch(() => {})
+
+  // HP sering menidurkan audio (pindah tab, layar mati): bangunkan lagi di sentuhan berikutnya
+  if (!pemantau) {
+    pemantau = true
+    const bangun = () => {
+      if (ctx && ctx.state !== 'running') void ctx.resume()
+      if (elHening?.paused && useGame.getState().suara) void elHening.play().catch(() => {})
+    }
+    for (const ev of ['pointerdown', 'touchend', 'keydown']) window.addEventListener(ev, bangun, { passive: true })
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') bangun()
+    })
+  }
 }
 
 /** Klakson motor "tin-tin" sintetis. */

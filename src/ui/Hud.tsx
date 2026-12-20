@@ -3,6 +3,7 @@ import { jumlahRuangMS, telemetri, useGame } from '../state'
 import { SITUS } from '../konten/situs'
 import { input, klakson, pemicuAksi, pemicuLompat } from '../pemain/kontrol'
 import { PetaMini } from './PetaMini'
+import { bukaAudio } from '../suara/sfx'
 import { Sosial } from './Sosial'
 import { APLIKASI } from '../konten/ruangms'
 import { LANTAI_SKILL, TAB_PROFIL } from '../konten/profil'
@@ -70,7 +71,7 @@ export function Hud() {
       </div>
       <div className="hud-kanan-atas">
         <Sosial />
-        <button className="pil" onClick={toggleSuara} aria-label="Suara">
+        <button className="pil" onClick={() => { bukaAudio(); toggleSuara() }} aria-label="Suara">
           {suara ? '🔊' : '🔇'}
         </button>
       </div>
