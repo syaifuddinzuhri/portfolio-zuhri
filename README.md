@@ -21,10 +21,13 @@ npm run build    # hasil statis di dist/
 | Klakson | H | Tombol 📯 |
 | Putar kamera | Seret mouse | Seret layar |
 
-## Deploy ke Hostinger
+## Deploy ke Hostinger (otomatis lewat Git)
 
-1. `npm run build`
-2. Unggah **isi** folder `dist/` ke `public_html` domain syaifuddinzuhri.my.id.
+Repo: https://github.com/syaifuddinzuhri/portfolio-zuhri
+
+1. Push ke `main` → GitHub Actions (`.github/workflows/deploy.yml`) menjalankan `npm run build` dan menaruh isi `dist/` di branch **`deploy`**.
+2. hPanel → Website syaifuddinzuhri.my.id → **Advanced → Git**: repository `https://github.com/syaifuddinzuhri/portfolio-zuhri.git`, branch **`deploy`**, directory dikosongkan (langsung ke `public_html`).
+3. Aktifkan **Auto Deployment** di hPanel dan pasang URL webhook-nya di GitHub (Settings → Webhooks), supaya setiap deploy baru langsung ditarik.
 
 ## Mengisi konten
 
