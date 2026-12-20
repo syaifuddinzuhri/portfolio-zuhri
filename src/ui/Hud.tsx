@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react'
-import { telemetri, useGame } from '../state'
+import { jumlahRuangMS, telemetri, useGame } from '../state'
 import { SITUS } from '../konten/situs'
 import { input, klakson, pemicuAksi, pemicuLompat } from '../pemain/kontrol'
 import { PetaMini } from './PetaMini'
 import { Sosial } from './Sosial'
 import { APLIKASI } from '../konten/ruangms'
+import { TAB_PROFIL } from '../konten/profil'
 
 const BUSUR = 2 * Math.PI * 42 * 0.75
 
@@ -28,7 +29,7 @@ export function Hud() {
       if (mode.current) mode.current.textContent = telemetri.naik ? '🏍️ Naik motor' : '🚶 Jalan kaki'
       if (tombolAksi.current) tombolAksi.current.textContent = telemetri.petunjuk.startsWith('buka:') ? '✋' : telemetri.naik ? '🚶' : '🏍️'
       if (progres.current) {
-        const n = useGame.getState().dikunjungi.length
+        const n = jumlahRuangMS(useGame.getState().dikunjungi)
         progres.current.textContent = `RuangMS ${Math.min(n, 4)}/4`
         progres.current.classList.toggle('lengkap', n >= 4)
       }
@@ -39,7 +40,9 @@ export function Hud() {
         const hp = matchMedia('(pointer: coarse)').matches
         const k = hp ? '' : '<kbd>F</kbd> '
         const app = p.startsWith('buka:') ? APLIKASI.find((a) => `buka:${a.id}` === p) : undefined
-        if (app) petunjuk.current.innerHTML = hp ? `Tekan ✋ untuk melihat <b>${app.nama}</b>` : `${k}Lihat <b>${app.nama}</b> · ${app.tempat}`
+        const tab = p.startsWith('buka:rumah:') ? TAB_PROFIL.find((t) => `buka:rumah:${t.id}` === p) : undefined
+        if (tab) petunjuk.current.innerHTML = hp ? `Tekan ✋ untuk melihat <b>${tab.judul}</b>` : `${k}Lihat <b>${tab.judul}</b> · ${tab.sub}`
+        else if (app) petunjuk.current.innerHTML = hp ? `Tekan ✋ untuk melihat <b>${app.nama}</b>` : `${k}Lihat <b>${app.nama}</b> · ${app.tempat}`
         else if (p === 'turun') petunjuk.current.innerHTML = hp ? 'Tekan 🚶 untuk turun & jalan kaki' : `${k}Turun & jalan kaki`
         else if (p === 'naik') petunjuk.current.innerHTML = hp ? 'Tekan 🏍️ untuk naik motor' : `${k}Naik motor`
         else if (p) petunjuk.current.textContent = p

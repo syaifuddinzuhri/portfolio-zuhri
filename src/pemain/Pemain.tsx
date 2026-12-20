@@ -5,7 +5,7 @@ import { input } from './kontrol'
 import { ModelMotor, buatRefMotor, JARI_RODA } from './ModelMotor'
 import { ModelOrang, POSE_BERDIRI, POSE_DUDUK, TINGGI_PANGGUL, buatSendi, poseJalan, terapkanPose } from './ModelOrang'
 import { telemetri, useGame } from '../state'
-import { TITIK_RUANGMS, dalamBangunan, dorongKeluar } from '../dunia/tataLetak'
+import { TITIK_INTERAKSI, dalamBangunan, dorongKeluar } from '../dunia/tataLetak'
 import { suaraMesin } from '../suara/sfx'
 
 const FISIKA = {
@@ -56,6 +56,18 @@ export function Pemain() {
     kam: { yaw: Math.PI / 2, offYaw: 0, offPitch: 0, intro: -1, dariPos: v3(), dariLihat: v3(), lihat: v3(), siap: false, fov: 55 },
   })
 
+  // khusus development: pindahkan motor untuk uji otomatis
+  useEffect(() => {
+    if (!import.meta.env.DEV) return
+    Object.assign(window, {
+      __pindah: (x: number, z: number, arah: number) => {
+        const s = st.current
+        Object.assign(s.m, { x, z, arah, v: 0 })
+        s.kam.yaw = arah
+      },
+    })
+  }, [])
+
   // seret layar untuk memutar kamera
   useEffect(() => {
     const el = gl.domElement
@@ -99,7 +111,7 @@ export function Pemain() {
     const px = s.mode === 'kaki' ? o.x : m.x
     const pz = s.mode === 'kaki' ? o.z : m.z
     let titikDekat: string | null = null
-    for (const t of TITIK_RUANGMS) if (Math.hypot(px - t.dunia.x, pz - t.dunia.z) < 1.9) titikDekat = t.id
+    for (const t of TITIK_INTERAKSI) if (Math.hypot(px - t.dunia.x, pz - t.dunia.z) < 1.9) titikDekat = t.id
     if (kendali && input.aksi && titikDekat && (s.mode === 'kaki' || Math.abs(m.v) < 3)) {
       useGame.getState().bukaPanel(titikDekat)
       input.aksi = false

@@ -12,6 +12,7 @@ import { Joystick } from './ui/Joystick'
 import { LayarMuka } from './ui/LayarMuka'
 import { Lencana, PanelAplikasi } from './ui/PanelAplikasi'
 import { Sambutan } from './ui/Sambutan'
+import { PanelProfil } from './ui/PanelProfil'
 
 function cekWebGL() {
   try {
@@ -59,6 +60,7 @@ export default function App() {
           <Joystick />
           <Sambutan />
           <PanelAplikasi />
+          <PanelProfil />
           <Lencana />
         </>
       )}

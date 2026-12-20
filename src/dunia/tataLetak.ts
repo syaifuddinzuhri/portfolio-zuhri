@@ -9,7 +9,7 @@ export const JARI_DARAT = 108 // tepi tanggul laut
 export const BATAS_DUNIA = 105
 export const MUKA_AIR = -1.4
 
-export type JenisZona = 'sekolah' | 'warung' | 'proyek'
+export type JenisZona = 'sekolah' | 'warung' | 'proyek' | 'rumah'
 
 export interface Zona {
   id: string
@@ -27,7 +27,7 @@ export interface Zona {
 
 export const ZONA: Zona[] = [
   { id: 'ruangms', nama: 'Gedung Sekolah RuangMS', x: 58, z: 0, lebar: 28, dalam: 24, warna: '#2563EB', aktif: true, jenis: 'sekolah', kotak: [[0, -7.5, 11.2, 3.6]] },
-  { id: 'rumah', nama: 'Rumah Zuhri', x: -56, z: 0, lebar: 18, dalam: 16, warna: '#E07A4F', aktif: false, jenis: 'proyek', kotak: [[0, 0, 9, 8]] },
+  { id: 'rumah', nama: 'Rumah Zuhri', x: -56, z: 0, lebar: 18, dalam: 16, warna: '#E07A4F', aktif: true, jenis: 'rumah', kotak: [[0, -4.7, 6.4, 3.1], [-5.35, 7.6, 3.65, 0.2], [5.35, 7.6, 3.65, 0.2], [-6.2, 5.8, 0.85, 0.45]] },
   { id: 'skill', nama: 'Menara Skill', x: 0, z: -56, lebar: 18, dalam: 16, warna: '#8B5CF6', aktif: false, jenis: 'proyek', kotak: [[0, 0, 9, 8]] },
   { id: 'karier', nama: 'Kantor Karier', x: -40, z: 40, lebar: 18, dalam: 16, warna: '#0EA5E9', aktif: false, jenis: 'proyek', kotak: [[0, 0, 9, 8]] },
   { id: 'proyek', nama: 'Taman Proyek', x: 40, z: 40, lebar: 18, dalam: 16, warna: '#22C55E', aktif: false, jenis: 'proyek', kotak: [[0, 0, 9, 8]] },
@@ -256,6 +256,20 @@ export const TITIK_RUANGMS = [
 ].map((t) => ({ ...t, dunia: keDunia('ruangms', t.x, t.z), npcDunia: keDunia('ruangms', t.npc[0], t.npc[1]) }))
 
 for (const t of TITIK_RUANGMS) RINTANGAN.push({ x: t.npcDunia.x, z: t.npcDunia.z, r: 0.3 })
+
+/** Titik interaksi Rumah Zuhri (lokal zona rumah). Id panel: 'rumah:<tab>'. */
+export const TITIK_RUMAH = [
+  { id: 'rumah:tentang', x: -2.9, z: 1.3 },
+  { id: 'rumah:keahlian', x: -6.2, z: 4.3 },
+  { id: 'rumah:perjalanan', x: 3.6, z: 1.8 },
+].map((t) => ({ ...t, dunia: keDunia('rumah', t.x, t.z) }))
+
+/** Tokoh Zuhri berdiri di depan pintu. */
+export const NPC_ZUHRI = { x: -1.6, z: -0.7, dunia: keDunia('rumah', -1.6, -0.7) }
+RINTANGAN.push({ x: NPC_ZUHRI.dunia.x, z: NPC_ZUHRI.dunia.z, r: 0.3 })
+
+/** Semua titik interaksi yang membuka panel. */
+export const TITIK_INTERAKSI: { id: string; dunia: { x: number; z: number } }[] = [...TITIK_RUANGMS, ...TITIK_RUMAH]
 
 /** Rintangan bergerak (mobil), diperbarui tiap frame. */
 export const RINTANGAN_GERAK: Rintangan[] = []

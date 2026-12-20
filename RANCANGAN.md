@@ -168,13 +168,18 @@ portfolio-zuhri/
   - Di dekat titik cahaya, tekan **F** (atau tombol ✋ di HP) untuk membuka panel aplikasi: SATRIA, SIAGA, SAKTI, Smart Test. Tiap panel berisi warna aplikasi, 5 fitur, 2 andalan, tampilan layar contoh (data contoh, bukan data siswa asli), dan tombol WhatsApp dengan pesan yang sudah terisi.
   - Titik yang sudah dikunjungi diberi tanda ✓, dan HUD menghitung x/4. Setelah keempatnya dikunjungi, pemain mendapat lencana **Satu Sumber Data** (alur data antar aplikasi), lalu garis cahaya muncul di lapangan.
   - Nama sekolah tertentu tidak ditampilkan (permintaan pemilik). Teksnya cukup "dipakai di banyak sekolah".
-- **Sisa:** siang–malam, uji di HP sungguhan, mini-game (fase 3), gambar pratinjau OG.
+- **20 Des 2026 · Rumah Zuhri (didahulukan dari fase 3 atas permintaan pemilik):**
+  - Rumah modern 2 lantai (lantai atas menjorok, fasad bilah kayu, panel surya, teras kayu), taman, pagar dengan papan "ZUHRI", meja kerja dengan hologram keahlian, dan tiang penunjuk arah. Tokoh 3D Zuhri berdiri di teras dan melambai saat didekati.
+  - 3 titik cahaya membuka panel profil dengan 3 tab: **Tentang Zuhri**, **Keahlian** (6 kelompok: bahasa, frontend, backend, mobile, AI, database & server), dan **Perjalanan** (7 tempat kerja dari LinkedIn dan 2 pendidikan).
+  - Isi panel ada di `src/konten/profil.json`, jadi bisa diubah tanpa menyentuh kode 3D. Data sensitif (alamat, tanggal lahir, email pribadi) tidak disimpan.
+  - Saat pengunjung mendekati rumah, muncul kartu sambutan.
+- **Sisa:** mini-game RuangMS (fase 3), siang–malam, uji di HP sungguhan, gambar pratinjau OG.
 
 ## 10. Yang masih ditunggu dari pemilik
 
-- [ ] Riwayat kerja (perusahaan, peran, tahun, 1–2 kalimat pencapaian)
-- [ ] Keahlian (kelompok: bahasa/framework/alat/lainnya)
-- [ ] Foto atau avatar untuk Rumah Zuhri (opsional; bisa juga karakter low-poly)
+- [x] Riwayat kerja (7 tempat, dari LinkedIn; pencapaian per tempat menyusul)
+- [x] Keahlian (web, mobile, AI)
+- [x] Avatar Rumah Zuhri: karakter 3D
 - [x] Kontak: WhatsApp 0856-4898-9767, LinkedIn, Instagram (sudah di `src/konten/kontak.json`; email/GitHub belum)
 - [ ] Tangkapan layar RuangMS yang boleh ditampilkan (disamarkan)
 - [x] Nama final: **Kota Digital Zuhri**

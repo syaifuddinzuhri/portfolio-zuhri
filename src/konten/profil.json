@@ -1,0 +1,197 @@
+{
+  "nama": "Mochammad Syaifuddin Zuhri",
+  "panggilan": "Zuhri",
+  "peran": "Software Developer · Web, Mobile & AI",
+  "kota": "Pasuruan, Jawa Timur",
+  "tagline": "Membangun software yang dipakai setiap hari, dan AI yang benar-benar meringankan kerja.",
+  "tentang": [
+    "Saya Zuhri, software developer dari Pasuruan, Jawa Timur. Ngoding sejak 2019: aplikasi web, aplikasi mobile, sampai sistem sekolah yang dipakai setiap hari oleh guru, staf TU, dan orang tua siswa.",
+    "Sekarang saya banyak menggabungkan software dengan AI: integrasi model bahasa (LLM) ke aplikasi, agen dan otomasi yang memangkas pekerjaan berulang, sampai alur kerja pengembangan yang dibantu AI.",
+    "Saya senang membangun dari nol sampai jalan di server, lalu merapikannya sampai enak dipakai oleh orang yang bukan orang IT."
+  ],
+  "angka": [
+    {
+      "nilai": "7+",
+      "label": "tahun ngoding"
+    },
+    {
+      "nilai": "7",
+      "label": "tempat kerja"
+    },
+    {
+      "nilai": "4",
+      "label": "aplikasi RuangMS"
+    }
+  ],
+  "keahlian": [
+    {
+      "kelompok": "Bahasa",
+      "ikon": "</>",
+      "warna": "#F97316",
+      "isi": [
+        "PHP",
+        "JavaScript",
+        "TypeScript",
+        "Dart",
+        "Python",
+        "Java",
+        "SQL",
+        "HTML & CSS"
+      ]
+    },
+    {
+      "kelompok": "Web: frontend",
+      "ikon": "◧",
+      "warna": "#06B6D4",
+      "isi": [
+        "React",
+        "Next.js",
+        "Vue",
+        "Nuxt.js",
+        "AngularJS",
+        "Tailwind CSS",
+        "Bootstrap",
+        "Three.js / React Three Fiber"
+      ]
+    },
+    {
+      "kelompok": "Web: backend & API",
+      "ikon": "⚙",
+      "warna": "#8B5CF6",
+      "isi": [
+        "Laravel",
+        "CodeIgniter",
+        "Node.js",
+        "NestJS",
+        "Express",
+        "REST API",
+        "Webhook & integrasi pihak ketiga"
+      ]
+    },
+    {
+      "kelompok": "Aplikasi mobile",
+      "ikon": "▯",
+      "warna": "#22C55E",
+      "isi": [
+        "Flutter",
+        "Android",
+        "Aplikasi ujian terkunci (exam browser)",
+        "Notifikasi & WhatsApp gateway"
+      ]
+    },
+    {
+      "kelompok": "AI",
+      "ikon": "✦",
+      "warna": "#FACC15",
+      "isi": [
+        "Integrasi LLM (Claude, OpenAI)",
+        "Prompt engineering",
+        "Agen AI & otomasi kerja",
+        "Pengembangan dibantu AI (Claude Code)",
+        "Bot otomasi Python",
+        "Pengenalan wajah untuk absensi"
+      ]
+    },
+    {
+      "kelompok": "Database & server",
+      "ikon": "▤",
+      "warna": "#E07A4F",
+      "isi": [
+        "MySQL",
+        "PostgreSQL",
+        "Redis",
+        "Docker",
+        "Linux VPS",
+        "Git & GitHub Actions (CI/CD)",
+        "cPanel / hPanel"
+      ]
+    }
+  ],
+  "pendidikan": [
+    {
+      "tempat": "Politeknik Negeri Malang",
+      "jurusan": "Teknik Informatika",
+      "tahun": "2019 – 2023"
+    },
+    {
+      "tempat": "MA NU Sunan Giri Prigen",
+      "jurusan": "SMA / MA",
+      "tahun": "2016 – 2019"
+    }
+  ],
+  "karier": [
+    {
+      "tempat": "Floothink 360° Creative Digital Agency",
+      "peran": "Frontend Developer",
+      "jenis": "Kontrak · Remote",
+      "tahun": "Jul 2025 – Mei 2026",
+      "teknologi": [
+        "Nuxt.js",
+        "Vue.js"
+      ]
+    },
+    {
+      "tempat": "StafBook (YC W22)",
+      "peran": "Fullstack Developer",
+      "jenis": "Penuh waktu · Hybrid, Jakarta",
+      "tahun": "Jul 2024 – Okt 2025",
+      "teknologi": [
+        "Laravel",
+        "PHP"
+      ]
+    },
+    {
+      "tempat": "Saleslab Indonesia",
+      "peran": "Full Stack Developer",
+      "jenis": "Freelance · Remote",
+      "tahun": "Des 2023 – Nov 2024",
+      "teknologi": [
+        "JavaScript"
+      ]
+    },
+    {
+      "tempat": "PT. Sistem Informasi Indonesia",
+      "peran": "Full Stack Developer",
+      "jenis": "Freelance · Remote",
+      "tahun": "2022 – Jan 2024",
+      "teknologi": [
+        "Laravel",
+        "AngularJS"
+      ]
+    },
+    {
+      "tempat": "CV. Sukses Bisnis Online",
+      "peran": "Full Stack Engineer",
+      "jenis": "Penuh waktu · Remote, Malang",
+      "tahun": "Okt 2020 – Des 2023",
+      "teknologi": [
+        "Vue.js",
+        "Git"
+      ]
+    },
+    {
+      "tempat": "PT. Venturo Pro Indonesia",
+      "peran": "Full Stack Developer",
+      "jenis": "Magang · Malang",
+      "tahun": "Jul 2022 – Des 2022",
+      "teknologi": [
+        "Vue.js",
+        "Git"
+      ]
+    },
+    {
+      "tempat": "Titip Impor",
+      "peran": "Web Developer",
+      "jenis": "Penuh waktu · Surabaya",
+      "tahun": "Jan 2021 – Okt 2021",
+      "teknologi": [
+        "Git"
+      ]
+    }
+  ],
+  "terbukaUntuk": [
+    "Freelance",
+    "Proyek web & aplikasi",
+    "Otomasi dan integrasi AI"
+  ]
+}

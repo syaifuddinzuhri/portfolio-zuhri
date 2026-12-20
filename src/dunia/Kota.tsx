@@ -7,6 +7,7 @@ import { LaluLintas } from './Mobil'
 import { Sekolah } from '../zona/Sekolah'
 import { Warung } from '../zona/Warung'
 import { Konstruksi } from '../zona/Konstruksi'
+import { Rumah } from '../zona/Rumah'
 
 export function Kota({ hp }: { hp: boolean }) {
   return (
@@ -26,6 +27,7 @@ export function Kota({ hp }: { hp: boolean }) {
           {z.jenis === 'sekolah' && <Sekolah lebar={z.lebar} dalam={z.dalam} />}
           {z.jenis === 'warung' && <Warung lebar={z.lebar} dalam={z.dalam} />}
           {z.jenis === 'proyek' && <Konstruksi zona={z} />}
+          {z.jenis === 'rumah' && <Rumah lebar={z.lebar} dalam={z.dalam} />}
         </group>
       ))}
     </group>

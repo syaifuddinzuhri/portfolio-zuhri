@@ -1,6 +1,10 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
+const ID_RUANGMS = ['satria', 'siaga', 'sakti', 'smart']
+/** Jumlah aplikasi RuangMS yang sudah dikunjungi (titik rumah tidak dihitung). */
+export const jumlahRuangMS = (d: string[]) => d.filter((id) => ID_RUANGMS.includes(id)).length
+
 type Mode = 'muka' | 'main'
 
 interface StatusGame {
@@ -32,7 +36,7 @@ export const useGame = create<StatusGame>()(
       bukaPanel: (id) =>
         set((s) => ({ panel: id, dikunjungi: s.dikunjungi.includes(id) ? s.dikunjungi : [...s.dikunjungi, id] })),
       tutupPanel: () =>
-        set((s) => ({ panel: null, lencana: s.lencana === null && s.dikunjungi.length >= 4 ? 'baru' : s.lencana })),
+        set((s) => ({ panel: null, lencana: s.lencana === null && jumlahRuangMS(s.dikunjungi) >= 4 ? 'baru' : s.lencana })),
       tutupLencana: () => set({ lencana: 'sudah' }),
     }),
     { name: 'kampung-zuhri', partialize: (s) => ({ suara: s.suara, dikunjungi: s.dikunjungi, lencana: s.lencana === 'baru' ? null : s.lencana }) },

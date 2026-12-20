@@ -328,3 +328,83 @@ kbd {
   .panel-andalan { display: none; }
 }
 .sambutan-slogan { font-size: 16px !important; font-weight: 800; color: #fff !important; margin-bottom: 4px; }
+
+/* ---------------- panel profil (Rumah Zuhri) ---------------- */
+.profil {
+  position: relative; width: min(980px, 100%); max-height: calc(100dvh - 36px); display: flex; flex-direction: column;
+  padding: 30px 34px 24px; border-radius: 26px; color: #f8fafc; overflow: hidden;
+  background: radial-gradient(90% 80% at 100% 0%, color-mix(in srgb, var(--a) 30%, transparent), transparent 60%),
+    radial-gradient(80% 90% at 0% 100%, rgba(224, 122, 79, .22), transparent 60%), linear-gradient(160deg, #1c1410, #0b1220 80%);
+  border: 1px solid color-mix(in srgb, var(--a) 40%, transparent); box-shadow: 0 30px 80px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.08);
+  animation: muncul .45s cubic-bezier(.2, .9, .25, 1.15) both; transition: border-color .3s;
+}
+.pr-kepala { display: flex; align-items: center; gap: 18px; padding-right: 48px; }
+.pr-avatar {
+  flex: none; width: 74px; height: 74px; border-radius: 22px; display: grid; place-items: center; font-size: 38px; font-weight: 800; color: #0b1220;
+  background: linear-gradient(135deg, #fde047, #f59e0b 55%, #e07a4f); box-shadow: 0 12px 34px rgba(245, 158, 11, .4), inset 0 -4px 0 rgba(0,0,0,.15);
+}
+.pr-kepala h2 { font-size: clamp(22px, 3vw, 34px); font-weight: 800; letter-spacing: -.03em; line-height: 1.05; margin-top: 4px; }
+.pr-peran { margin-top: 6px; font-size: 14.5px; color: #fcd34d; font-weight: 700; }
+.pr-tab { display: flex; gap: 8px; margin: 22px 0 18px; padding: 5px; border-radius: 16px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); }
+.pr-tab button {
+  flex: 1; padding: 11px 12px; border: 0; border-radius: 12px; background: transparent; color: #cbd5e1; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.pr-tab button:hover { color: #fff; background: rgba(255,255,255,.06); }
+.pr-tab button.on { color: #0b1220; background: var(--t); box-shadow: 0 8px 22px color-mix(in srgb, var(--t) 45%, transparent); }
+.pr-badan { flex: 1; min-height: 0; overflow: auto; padding-right: 4px; animation: pudar .3s ease both; }
+.pr-isi { display: grid; gap: 14px; }
+.pr-tagline { font-size: clamp(18px, 2.2vw, 23px); font-weight: 800; line-height: 1.35; letter-spacing: -.01em; color: #fff; }
+.pr-paragraf { font-size: 15px; line-height: 1.65; color: #e2e8f0; }
+.pr-angka { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 4px; }
+.pr-angka div { padding: 14px 16px; border-radius: 16px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); }
+.pr-angka b { display: block; font-size: 28px; font-weight: 800; color: #fcd34d; letter-spacing: -.02em; }
+.pr-angka span { font-size: 12.5px; color: #cbd5e1; }
+.pr-terbuka { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pr-label { font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: #94a3b8; margin-right: 4px; }
+.pr-cip { display: inline-block; padding: 6px 11px; border-radius: 999px; font-size: 13px; font-weight: 600; color: #f1f5f9; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); }
+.pr-terbuka .pr-cip { background: rgba(34, 197, 94, .15); border-color: rgba(34, 197, 94, .4); color: #bbf7d0; }
+.pr-grid { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); }
+.pr-kartu {
+  padding: 16px; border-radius: 18px; background: linear-gradient(160deg, color-mix(in srgb, var(--k) 14%, transparent), rgba(255,255,255,.03));
+  border: 1px solid color-mix(in srgb, var(--k) 35%, transparent); animation: naik .45s ease both;
+}
+.pr-kartu h4 { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 800; margin-bottom: 12px; }
+.pr-kartu h4 i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; font-style: normal; font-size: 13px; color: #0b1220; background: var(--k); }
+.pr-cip-wadah { display: flex; flex-wrap: wrap; gap: 7px; }
+.pr-dua { grid-template-columns: 1.5fr 1fr; gap: 22px; align-items: start; }
+.pr-sub { font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: #c4b5fd; margin-bottom: 12px; }
+.pr-garis { list-style: none; position: relative; display: grid; gap: 12px; padding-left: 22px; }
+.pr-garis::before { content: ''; position: absolute; left: 6px; top: 6px; bottom: 6px; width: 2px; background: linear-gradient(#a78bfa, rgba(167, 139, 250, .1)); }
+.pr-garis li { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); animation: naik .45s ease both; }
+.pr-garis li::before { content: ''; position: absolute; left: -21px; top: 17px; width: 12px; height: 12px; border-radius: 50%; background: #a78bfa; box-shadow: 0 0 0 4px rgba(167, 139, 250, .2); }
+.pr-garis.pendidikan li::before { background: #fcd34d; box-shadow: 0 0 0 4px rgba(252, 211, 77, .2); }
+.pr-tahun { font-size: 12px; font-weight: 700; color: #a5b4fc; }
+.pr-garis.pendidikan .pr-tahun { color: #fcd34d; }
+.pr-garis b { font-size: 15px; }
+.pr-tempat { font-size: 13.5px; color: #e2e8f0; }
+.pr-jenis { font-size: 12px; color: #94a3b8; }
+.pr-tek { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+.pr-tek em { font-style: normal; font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 7px; background: rgba(167, 139, 250, .16); color: #ddd6fe; }
+.pr-kaki { margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.08); }
+.pr-kaki a.tombol-kaca { text-decoration: none; }
+@media (max-width: 760px) {
+  .profil { padding: 20px 16px 16px; }
+  .pr-avatar { width: 56px; height: 56px; font-size: 28px; border-radius: 17px; }
+  .pr-kepala { gap: 12px; }
+  .pr-tab { margin: 14px 0 12px; }
+  .pr-tab button { padding: 9px 6px; font-size: 12.5px; }
+  .pr-dua { grid-template-columns: 1fr; }
+  .pr-angka b { font-size: 22px; }
+  .pr-kaki { gap: 8px; }
+  .pr-kaki .tombol-wa, .pr-kaki .tombol-kaca { padding: 11px 14px; font-size: 13.5px; }
+}
+@media (max-height: 500px) {
+  .profil { padding: 16px 20px 14px; }
+  .pr-avatar { width: 46px; height: 46px; font-size: 22px; }
+  .pr-tab { margin: 10px 0; }
+  .pr-kaki { margin-top: 10px; padding-top: 10px; }
+}
+.sambutan.rumah { background: linear-gradient(160deg, rgba(224, 122, 79, .9), rgba(245, 158, 11, .8)); }
+.sambutan.rumah p { color: #fff7ed; }
+.sambutan-huruf { display: inline-grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; font-size: 24px; font-weight: 800; color: #0b1220; background: linear-gradient(135deg, #fde047, #f59e0b); }
