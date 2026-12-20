@@ -1,9 +1,10 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { jumlahRuangMS, telemetri, useGame } from '../state'
 import { SITUS } from '../konten/situs'
 import { input, klakson, pemicuAksi, pemicuLompat } from '../pemain/kontrol'
 import { PetaMini } from './PetaMini'
 import { bukaAudio } from '../suara/sfx'
+import { INFO_WAKTU } from '../dunia/suasana'
 import { Sosial } from './Sosial'
 import { APLIKASI } from '../konten/ruangms'
 import { LANTAI_SKILL, TAB_PROFIL } from '../konten/profil'
@@ -18,7 +19,16 @@ export function Hud() {
   const tombolAksi = useRef<HTMLButtonElement>(null)
   const peta = useRef<HTMLDivElement>(null)
   const progres = useRef<HTMLSpanElement>(null)
-  const { suara, toggleSuara } = useGame()
+  const { suara, toggleSuara, waktu, gantiWaktu } = useGame()
+  const [kabarWaktu, setKabarWaktu] = useState('')
+  const waktuAwal = useRef(waktu)
+  useEffect(() => {
+    if (waktu === waktuAwal.current) return
+    waktuAwal.current = waktu
+    setKabarWaktu(`${INFO_WAKTU[waktu].ikon} ${INFO_WAKTU[waktu].nama}`)
+    const t = setTimeout(() => setKabarWaktu(''), 1800)
+    return () => clearTimeout(t)
+  }, [waktu])
 
   useEffect(() => {
     let id = 0
@@ -71,6 +81,9 @@ export function Hud() {
       </div>
       <div className="hud-kanan-atas">
         <Sosial />
+        <button className="pil" onClick={gantiWaktu} aria-label={`Waktu: ${INFO_WAKTU[waktu].nama}`} title={`Waktu: ${INFO_WAKTU[waktu].nama} (ketuk untuk ganti)`}>
+          {INFO_WAKTU[waktu].ikon}
+        </button>
         <button className="pil" onClick={() => { bukaAudio(); toggleSuara() }} aria-label="Suara">
           {suara ? '🔊' : '🔇'}
         </button>
@@ -79,6 +92,11 @@ export function Hud() {
         <PetaMini />
       </div>
       <div ref={petunjuk} className="petunjuk-aksi" />
+      {kabarWaktu && (
+        <div className="kabar-waktu" key={kabarWaktu}>
+          {kabarWaktu}
+        </div>
+      )}
       <div className="speedo">
         <svg viewBox="0 0 100 100">
           <circle cx="50" cy="50" r="42" className="speedo-latar" strokeDasharray={`${BUSUR} 999`} />

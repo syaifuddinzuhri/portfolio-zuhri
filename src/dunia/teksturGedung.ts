@@ -104,7 +104,41 @@ const GAMBAR: Record<GayaGedung, Gambar> = {
   },
 }
 
-const CACHE = new Map<GayaGedung, { map: THREE.CanvasTexture; rough: THREE.CanvasTexture }>()
+const CACHE = new Map<GayaGedung, { map: THREE.CanvasTexture; rough: THREE.CanvasTexture; nyala: THREE.CanvasTexture }>()
+
+/**
+ * Peta jendela yang menyala di malam hari: bagian kaca (roughness gelap) di petak acak
+ * diberi cahaya hangat/putih, sisanya hitam.
+ */
+function jendelaMenyala(kasar: HTMLCanvasElement, r: () => number) {
+  const c = document.createElement('canvas')
+  c.width = c.height = S
+  const g = c.getContext('2d')!
+  g.fillStyle = '#000'
+  g.fillRect(0, 0, S, S)
+  const warna = ['#ffd49a', '#ffe7c2', '#fff4e0', '#cfe2ff', '#ffc27a']
+  const sel = C / 2
+  for (let y = 0; y < S; y += sel)
+    for (let x = 0; x < S; x += sel) {
+      if (r() < 0.72) continue
+      // lampu plafon: terang di atas, meredup ke bawah
+      const gr = g.createLinearGradient(0, y, 0, y + sel)
+      gr.addColorStop(0, warna[Math.floor(r() * warna.length)])
+      gr.addColorStop(1, '#2a1c10')
+      g.fillStyle = gr
+      g.globalAlpha = 0.5 + r() * 0.5
+      g.fillRect(x, y, sel, sel)
+    }
+  g.globalAlpha = 1
+  // hanya bagian kaca yang boleh menyala
+  const data = g.getImageData(0, 0, S, S)
+  const k = kasar.getContext('2d')!.getImageData(0, 0, S, S).data
+  for (let i = 0; i < k.length; i += 4) {
+    if (k[i] > 0x40) data.data[i] = data.data[i + 1] = data.data[i + 2] = 0
+  }
+  g.putImageData(data, 0, 0)
+  return c
+}
 
 export function teksturGedung(gaya: GayaGedung) {
   const ada = CACHE.get(gaya)
@@ -126,7 +160,11 @@ export function teksturGedung(gaya: GayaGedung) {
     t.wrapS = t.wrapT = THREE.RepeatWrapping
     t.anisotropy = 8
   }
-  const hasil = { map, rough }
+  const nyala = new THREE.CanvasTexture(jendelaMenyala(ck, acak(gaya.length * 31 + 7)))
+  nyala.colorSpace = THREE.SRGBColorSpace
+  nyala.wrapS = nyala.wrapT = THREE.RepeatWrapping
+  nyala.anisotropy = 8
+  const hasil = { map, rough, nyala }
   CACHE.set(gaya, hasil)
   return hasil
 }

@@ -8,6 +8,7 @@ import { NPC } from './NPC'
 import { NPC_ZUHRI, TITIK_RUMAH } from '../dunia/tataLetak'
 import { PROFIL, TAB_PROFIL } from '../konten/profil'
 import { useGame } from '../state'
+import { suasana } from '../dunia/suasana'
 import type { Gaya } from '../pemain/ModelOrang'
 
 const TERAKOTA = '#E07A4F'
@@ -46,11 +47,16 @@ function Kotak({ p, s, warna, kasar = 0.8, logam = 0, emisi, kuat = 0, bayangan 
 
 /** Kaca jendela besar dengan cahaya hangat dari dalam. */
 function Kaca({ p, s, terang = 0.55 }: { p: [number, number, number]; s: [number, number]; terang?: number }) {
+  const bahan = useRef<THREE.MeshStandardMaterial>(null)
+  // malam hari lampu dalam rumah terlihat jauh lebih terang
+  useFrame(() => {
+    if (bahan.current) bahan.current.emissiveIntensity = terang + suasana.malam * 1.6
+  })
   return (
     <group position={p}>
       <mesh>
         <boxGeometry args={[s[0], s[1], 0.06]} />
-        <meshStandardMaterial color="#2c3e50" emissive={LAMPU_HANGAT} emissiveIntensity={terang} roughness={0.04} metalness={0.7} envMapIntensity={2} />
+        <meshStandardMaterial ref={bahan} color="#2c3e50" emissive={LAMPU_HANGAT} emissiveIntensity={terang} roughness={0.04} metalness={0.7} envMapIntensity={2} />
       </mesh>
       {/* kusen hitam */}
       {[-1, 1].map((k) => (

@@ -1,7 +1,8 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { LAMPU } from './tataLetak'
+import { suasana } from './suasana'
 
 const BATU = '#ece6da'
 
@@ -76,10 +77,36 @@ export function Bundaran() {
   )
 }
 
+/** Tekstur bulatan cahaya lembut untuk genangan cahaya lampu di tanah. */
+function teksturGenangan() {
+  const c = document.createElement('canvas')
+  c.width = c.height = 128
+  const g = c.getContext('2d')!
+  const r = g.createRadialGradient(64, 64, 0, 64, 64, 64)
+  r.addColorStop(0, 'rgba(255,214,150,1)')
+  r.addColorStop(0.45, 'rgba(255,190,120,.45)')
+  r.addColorStop(1, 'rgba(255,170,100,0)')
+  g.fillStyle = r
+  g.fillRect(0, 0, 128, 128)
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  return t
+}
+
 export function LampuJalan() {
   const tiang = useRef<THREE.InstancedMesh>(null)
   const lengan = useRef<THREE.InstancedMesh>(null)
   const kepala = useRef<THREE.InstancedMesh>(null)
+  const genangan = useRef<THREE.InstancedMesh>(null)
+  const bahanKepala = useRef<THREE.MeshStandardMaterial>(null)
+  const bahanGenangan = useRef<THREE.MeshBasicMaterial>(null)
+  const tekstur = useMemo(teksturGenangan, [])
+  useFrame(() => {
+    const m = suasana.malam
+    if (bahanKepala.current) bahanKepala.current.emissiveIntensity = 1.4 + m * 6
+    if (bahanGenangan.current) bahanGenangan.current.opacity = m * 0.7
+    if (genangan.current) genangan.current.visible = m > 0.02
+  })
   useLayoutEffect(() => {
     const o = new THREE.Object3D()
     LAMPU.forEach((l, i) => {
@@ -95,8 +122,13 @@ export function LampuJalan() {
       o.translateY(-0.12)
       o.updateMatrix()
       kepala.current!.setMatrixAt(i, o.matrix)
+      const p = o.position.clone()
+      o.position.set(p.x, 0.07, p.z)
+      o.rotation.set(-Math.PI / 2, 0, 0)
+      o.updateMatrix()
+      genangan.current!.setMatrixAt(i, o.matrix)
     })
-    ;[tiang, lengan, kepala].forEach((r) => (r.current!.instanceMatrix.needsUpdate = true))
+    ;[tiang, lengan, kepala, genangan].forEach((r) => (r.current!.instanceMatrix.needsUpdate = true))
   }, [])
   return (
     <group>
@@ -110,7 +142,11 @@ export function LampuJalan() {
       </instancedMesh>
       <instancedMesh ref={kepala} args={[undefined, undefined, LAMPU.length]}>
         <boxGeometry args={[0.32, 0.12, 0.7]} />
-        <meshStandardMaterial color="#fff3d6" emissive="#ffd9a0" emissiveIntensity={2.2} toneMapped={false} />
+        <meshStandardMaterial ref={bahanKepala} color="#fff3d6" emissive="#ffd9a0" emissiveIntensity={2.2} toneMapped={false} />
+      </instancedMesh>
+      <instancedMesh ref={genangan} args={[undefined, undefined, LAMPU.length]} frustumCulled={false} renderOrder={1}>
+        <planeGeometry args={[9, 9]} />
+        <meshBasicMaterial ref={bahanGenangan} map={tekstur} transparent opacity={0} depthWrite={false} blending={THREE.AdditiveBlending} polygonOffset polygonOffsetFactor={-2} />
       </instancedMesh>
     </group>
   )

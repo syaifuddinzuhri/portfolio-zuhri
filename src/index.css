@@ -464,3 +464,10 @@ kbd {
   .sk-menara button { padding: 5px 8px; }
   .sk-cip { margin: 10px 0 12px; }
 }
+.kabar-waktu {
+  position: fixed; left: 50%; top: 92px; z-index: 15; transform: translateX(-50%); pointer-events: none;
+  padding: 10px 18px; border-radius: 999px; font-weight: 800; font-size: 15px; color: #fff;
+  background: rgba(15, 23, 42, .7); border: 1px solid rgba(255,255,255,.18); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  animation: kabar 1.8s ease both;
+}
+@keyframes kabar { 0% { opacity: 0; transform: translate(-50%, -8px); } 12%, 80% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }

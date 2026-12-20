@@ -178,7 +178,12 @@ portfolio-zuhri/
   - 6 titik cahaya melengkung di depan menara. Tiap titik membuka panel lantainya: ringkasan, daftar skill, "yang bisa saya buat", "pernah dipakai di", dan tombol WhatsApp. Di sisi panel ada diagram menara untuk pindah lantai (tombol ↑/↓).
   - Lantai yang sudah dikunjungi menyala terang dan tersambung garis cahaya ke titiknya. Kalau keenam lantai sudah dikunjungi, puncak menara memancarkan sinar ke langit.
 - **20 Des 2026 · Perbaikan tampilan:** semua tulisan 3D memakai Plus Jakarta Sans (`public/fonts`, lisensi OFL). Papan kontak warung didesain ulang jadi kartu dengan ikon WA, LinkedIn, dan IG, dan papan "Warung Kopi" tidak lagi terpotong atap.
-- **Sisa:** mini-game RuangMS (fase 3, dikerjakan paling akhir), Kantor Karier dan Taman Proyek, siang–malam, uji di HP sungguhan, gambar pratinjau OG.
+- **20 Des 2026 · Suara di HP:** audio dibuka lewat jalur "playback" (tetap bunyi walau iPhone dalam mode senyap) dan dibangunkan lagi setiap layar disentuh.
+- **20 Des 2026 · Pagi–siang–sore–malam:**
+  - Bawaannya mengikuti jam perangkat pengunjung. Tombol 🕒/🌅/☀️/🌇/🌙 di HUD mengganti waktu secara manual, dan pilihannya disimpan.
+  - Matahari bergerak dari timur ke barat. Warna langit, kabut, cahaya, dan awan berubah halus. Pagi dan sore berwarna keemasan dengan bayangan panjang.
+  - Malam: langit biru gelap dengan bintang dan bulan, cahaya bulan kebiruan, jendela gedung menyala acak, genangan cahaya di bawah lampu jalan, lampu rumah lebih terang, dan lampu depan motor menyorot jalan.
+- **Sisa:** mini-game RuangMS (fase 3, dikerjakan paling akhir), Kantor Karier dan Taman Proyek, uji di HP sungguhan, gambar pratinjau OG.
 
 ## 10. Yang masih ditunggu dari pemilik
 

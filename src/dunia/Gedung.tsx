@@ -1,8 +1,10 @@
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { GEDUNG, acak, type Gedung, type GayaGedung } from './tataLetak'
 import { PETAK, teksturGedung } from './teksturGedung'
+import { suasana } from './suasana'
 
 const GAYA: GayaGedung[] = ['kaca', 'kantor', 'apartemen', 'ruko']
 
@@ -134,13 +136,31 @@ const BAHAN: Record<GayaGedung, { metal: number; rough: number }> = {
 
 export function GedungKota() {
   const data = useMemo(bangun, [])
+  const bahan = useRef<THREE.MeshStandardMaterial[]>([])
+  useFrame(() => {
+    const k = suasana.malam * 1.25
+    for (const b of bahan.current) if (b) b.emissiveIntensity = k
+  })
   return (
     <group>
-      {data.dinding.map(({ gaya, geo }) => {
+      {data.dinding.map(({ gaya, geo }, i) => {
         const t = teksturGedung(gaya)
         return (
           <mesh key={gaya} geometry={geo} castShadow receiveShadow>
-            <meshStandardMaterial map={t.map} roughnessMap={t.rough} roughness={BAHAN[gaya].rough} metalness={BAHAN[gaya].metal} vertexColors envMapIntensity={1.2} />
+            <meshStandardMaterial
+              ref={(m) => {
+                if (m) bahan.current[i] = m
+              }}
+              map={t.map}
+              roughnessMap={t.rough}
+              roughness={BAHAN[gaya].rough}
+              metalness={BAHAN[gaya].metal}
+              vertexColors
+              envMapIntensity={1.2}
+              emissive="#ffffff"
+              emissiveMap={t.nyala}
+              emissiveIntensity={0}
+            />
           </mesh>
         )
       })}

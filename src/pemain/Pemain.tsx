@@ -7,6 +7,7 @@ import { ModelOrang, POSE_BERDIRI, POSE_DUDUK, TINGGI_PANGGUL, buatSendi, poseJa
 import { telemetri, useGame } from '../state'
 import { TITIK_INTERAKSI, dalamBangunan, dorongKeluar } from '../dunia/tataLetak'
 import { suaraMesin } from '../suara/sfx'
+import { suasana } from '../dunia/suasana'
 
 const FISIKA = {
   percepatan: 9,
@@ -35,6 +36,24 @@ const v3 = () => new THREE.Vector3()
 const tmp = { a: v3(), b: v3(), c: v3(), fokus: v3(), kam: v3(), lihat: v3(), q: new THREE.Quaternion(), q2: new THREE.Quaternion(), e: new THREE.Euler() }
 const halus = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 const bedaSudut = (a: number, b: number) => Math.atan2(Math.sin(a - b), Math.cos(a - b))
+
+/** Sorot lampu depan motor; hanya menyala saat gelap. */
+function LampuMotor() {
+  const sorot = useRef<THREE.SpotLight>(null)
+  const sasaran = useMemo(() => new THREE.Object3D(), [])
+  useEffect(() => {
+    sasaran.position.set(0, -1.05, 10)
+  }, [sasaran])
+  useFrame(() => {
+    if (sorot.current) sorot.current.intensity = suasana.malam * 90
+  })
+  return (
+    <group position={[0, 1.05, 0.95]}>
+      <primitive object={sasaran} />
+      <spotLight ref={sorot} target={sasaran} intensity={0} color="#fff1d6" distance={34} angle={0.55} penumbra={0.6} decay={1.6} />
+    </group>
+  )
+}
 
 export function Pemain() {
   const { camera, gl } = useThree()
@@ -384,6 +403,7 @@ export function Pemain() {
       <group ref={motorG}>
         <group ref={condongG}>
           <ModelMotor bagian={bagian} />
+          <LampuMotor />
           <object3D ref={kursi} position={KURSI} />
         </group>
       </group>

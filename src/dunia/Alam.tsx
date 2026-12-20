@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { JARI_ALUN, JARI_DARAT, JARI_LINGKAR1, LEBAR_JALAN, MUKA_AIR, POHON, TROTOAR, acak, diJalan } from './tataLetak'
 import { teksturOmbak, teksturPaving } from './teksturGedung'
+import { suasana } from './suasana'
 
 const JARI_TAMAN = JARI_LINGKAR1 - LEBAR_JALAN / 2 - TROTOAR
 
@@ -296,17 +297,24 @@ export function Awan() {
       }
     })
   }, [])
+  const bahan = useMemo(() => new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#dfe9f5', emissiveIntensity: 0.35, roughness: 1, fog: false }), [])
+  const warna = useMemo(
+    () => ({ siang: new THREE.Color('#dfe9f5'), senja: new THREE.Color('#ffb98a'), malam: new THREE.Color('#1c2440'), putih: new THREE.Color('#ffffff'), gelap: new THREE.Color('#3b4766') }),
+    [],
+  )
   useFrame((_, dt) => {
     if (grup.current) grup.current.rotation.y += dt * 0.004
+    // awan ikut warna langit: keemasan saat senja, kelabu-biru saat malam
+    bahan.emissive.copy(warna.siang).lerp(warna.senja, suasana.senja * 0.8).lerp(warna.malam, suasana.malam)
+    bahan.color.copy(warna.putih).lerp(warna.gelap, suasana.malam)
   })
   return (
     <group ref={grup}>
       {awan.map((a, i) => (
         <group key={i} position={[a.x, a.y, a.z]} scale={a.s} rotation-y={a.x}>
           {a.gumpal.map(([x, y, z, s], k) => (
-            <mesh key={k} position={[x, y, z]} scale={[s, s * 0.7, s]}>
+            <mesh key={k} position={[x, y, z]} scale={[s, s * 0.7, s]} material={bahan}>
               <icosahedronGeometry args={[1, 2]} />
-              <meshStandardMaterial color="#ffffff" emissive="#dfe9f5" emissiveIntensity={0.35} roughness={1} fog={false} />
             </mesh>
           ))}
         </group>
